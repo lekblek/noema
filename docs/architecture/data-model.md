@@ -37,6 +37,15 @@
 ### Collection `noema_quotes` (`quotes[]` en JSON)
 - `id`, `text`, `attribution`, `is_active` (`bool`).
 
+Le document JSON local contient les tableaux `themes`, `episodes` et
+`quotes`. Les identifiants et slugs sont uniques dans chaque collection.
+Chaque épisode référence un thème existant. Un brouillon peut omettre ses
+médias et sa date de publication. Pour un épisode publié, la durée et la
+taille sont positives, les clés et le MIME audio sont cohérents, le texte
+alternatif est renseigné et la date contient un fuseau horaire. Elle est
+normalisée en UTC. L’instantané accepte au maximum un épisode publié mis en
+avant et une citation active.
+
 ## 2. Base locale mobile (Drift / SQLite + SharedPreferences)
 
 ### Table SQLite `cached_episodes`

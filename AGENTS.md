@@ -1,6 +1,6 @@
 # AGENTS.md — Règles d'ingénierie Noema
 
-Ce fichier régit le comportement de tout agent intervenant dans le dépôt **Noema**. Il complète les instructions système d'Antigravity et s'applique à l'ensemble du monorepo.
+Ce fichier régit le comportement de tout agent intervenant dans le dépôt **Noema**. Il complète les instructions de Codex et d'Antigravity et s'applique à l'ensemble du monorepo.
 
 ## 1. Identité et périmètre produit
 

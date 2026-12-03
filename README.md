@@ -10,7 +10,7 @@
 
 ```text
 noema/
-├── .agents/                  # Skills et workflows Antigravity spécifiques au projet
+├── .agents/                  # Skills du projet pour Codex et Antigravity
 ├── backend/                  # API REST FastAPI (monolithe modulaire Python / uv)
 ├── design/
 │   └── stitch/               # Exports graphiques originaux Google Stitch (lecture seule)
@@ -59,7 +59,8 @@ noema/
 
 ## État actuel du projet
 
-- **Phase actuelle** : **Phase 00 — Initialisation & Architecture** (terminée / en cours de validation).
+- **Phase 01 — Backend FastAPI local** : catalogue éditorial, diffusion audio avec reprise partielle et contrat OpenAPI disponibles en local.
+- **Démarrage** : depuis la racine, exécuter `Set-Location backend`, `uv sync` puis `uv run python -m app`. Voir le [guide backend](backend/README.md) pour charger un jeu de démonstration.
 - **Documents clés pour démarrer** :
   - Pilotage des phases et tâches atomiques : [docs/roadmap/steps.md](docs/roadmap/steps.md)
   - Audit complet des écrans Stitch : [docs/design/stitch-export-audit.md](docs/design/stitch-export-audit.md)

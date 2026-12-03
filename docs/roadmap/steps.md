@@ -47,22 +47,24 @@ Document central de pilotage du projet **Noema**. Chaque tâche atomique suit la
 
 ## Phase 01 — Backend FastAPI Local & Contrat OpenAPI
 
+Les [preuves de vérification de la phase 01](progress.md#preuves-de-validation) sont consignées dans le suivi de progression.
+
 ### Sous-phase 01.1 — Socle Python, configuration et domaine
-- [ ] **P01-T01 — Initialiser le projet Python `backend/` avec `uv`**
+- [x] **P01-T01 — Initialiser le projet Python `backend/` avec `uv`**
   - **Objectif** : Créer `pyproject.toml`, configurer FastAPI, Pydantic v2, Uvicorn, Ruff, Pyright et Pytest via `uv`.
   - **Dépendances** : `P00-T05`.
   - **Fichiers concernés** : `backend/pyproject.toml`, `backend/uv.lock`, `backend/app/__init__.py`.
   - **Critères d'acceptation** : Environnement virtuel résolu via `uv sync`, outils lint/type/test exécutables.
   - **Vérifications nécessaires** : `uv run ruff --version`, `uv run pyright --version`, `uv run pytest --version`.
 
-- [ ] **P01-T02 — Implémenter `app/core/` (configuration, logging structuré, sécurité HTTP, erreurs)**
+- [x] **P01-T02 — Implémenter `app/core/` (configuration, logging structuré, sécurité HTTP, erreurs)**
   - **Objectif** : Mettre en place `Settings` (Pydantic BaseSettings), logging corrélé par `X-Request-ID`, en-têtes sécurité et gestionnaire global `NoemaError`.
   - **Dépendances** : `P01-T01`.
   - **Fichiers concernés** : `backend/app/core/config.py`, `backend/app/core/logging.py`, `backend/app/core/errors.py`, `backend/app/core/security.py`, `backend/tests/test_errors.py`.
   - **Critères d'acceptation** : Toute exception domaine ou 422/500 retourne le format JSON unifié sans fuite de stack trace.
   - **Vérifications nécessaires** : `uv run ruff check .`, `uv run pyright`, `uv run pytest tests/test_errors.py`.
 
-- [ ] **P01-T03 — Implémenter les modèles de domaine et schémas API `/v1/`**
+- [x] **P01-T03 — Implémenter les modèles de domaine et schémas API `/v1/`**
   - **Objectif** : Définir `Episode`, `Theme`, `EditorialQuote` et les schémas `SanctuaryResponse`, `EpisodeListResponse`, `EpisodeDetailResponse`, `ThemeListResponse`, `SearchResponse`.
   - **Dépendances** : `P01-T02`.
   - **Fichiers concernés** : `backend/app/catalog/domain.py`, `backend/app/catalog/schemas.py`, `backend/tests/test_schemas.py`.
@@ -70,21 +72,21 @@ Document central de pilotage du projet **Noema**. Chaque tâche atomique suit la
   - **Vérifications nécessaires** : `uv run pyright`, `uv run pytest tests/test_schemas.py`.
 
 ### Sous-phase 01.2 — Stockage local, streaming Range et endpoints REST
-- [ ] **P01-T04 — Implémenter `CatalogRepository` et `LocalJsonCatalogRepository`**
+- [x] **P01-T04 — Implémenter `CatalogRepository` et `LocalJsonCatalogRepository`**
   - **Objectif** : Créer l'interface abstraite et le dépôt lisant `./data/local/catalog.json` avec écriture atomique et tolérance aux lectures concurrentes.
   - **Dépendances** : `P01-T03`.
   - **Fichiers concernés** : `backend/app/catalog/repository.py`, `backend/app/catalog/local_repo.py`, `backend/tests/test_local_repo.py`.
   - **Critères d'acceptation** : Lecture fiable des thèmes, citations et épisodes publiés ; filtrage des brouillons (`draft`) hors exposition publique.
   - **Vérifications nécessaires** : `uv run pytest tests/test_local_repo.py`.
 
-- [ ] **P01-T05 — Implémenter `MediaStorage`, `LocalMediaStorage` et le routeur `/media` avec HTTP `Range`**
+- [x] **P01-T05 — Implémenter `MediaStorage`, `LocalMediaStorage` et le routeur `/media` avec HTTP `Range`**
   - **Objectif** : Exposer les fichiers audio et couvertures locaux sous `/media/{path:path}` avec protection anti-path-traversal et support `206 Partial Content`.
   - **Dépendances** : `P01-T02`.
   - **Fichiers concernés** : `backend/app/media/storage.py`, `backend/app/media/local_storage.py`, `backend/app/media/router.py`, `backend/tests/test_media_range.py`.
   - **Critères d'acceptation** : Requête `Range: bytes=0-1023` retourne `206` + `Content-Range` + `Accept-Ranges: bytes` ; tentative `../` rejetée en `400`/`404`.
   - **Vérifications nécessaires** : `uv run pytest tests/test_media_range.py`.
 
-- [ ] **P01-T06 — Implémenter `CatalogService` et les routeurs `/v1/*` et `/health/*`**
+- [x] **P01-T06 — Implémenter `CatalogService` et les routeurs `/v1/*` et `/health/*`**
   - **Objectif** : Exposer `/health/live`, `/health/ready`, `/v1/sanctuary`, `/v1/episodes`, `/v1/episodes/{slug}`, `/v1/themes`, `/v1/search` et OpenAPI.
   - **Dépendances** : `P01-T04`, `P01-T05`.
   - **Fichiers concernés** : `backend/app/catalog/service.py`, `backend/app/catalog/router.py`, `backend/app/health/router.py`, `backend/app/main.py`, `backend/tests/test_api_v1.py`.

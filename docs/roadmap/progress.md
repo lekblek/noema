@@ -1,13 +1,13 @@
 # Suivi de progression (Progress)
 
-*Dernière mise à jour : 2026-12-03 (Phase 00)*
+*Dernière mise à jour le 2026-12-03 après validation de la phase 01.*
 
 ## Synthèse par phase
 
 | Phase | Statut | Progression | Commentaire |
 | :--- | :--- | :--- | :--- |
-| **Phase 00 — Initialisation & Architecture** | Terminée (en attente validation utilisateur) | 100 % | Audit Stitch, environnement, architecture, docs, roadmap et skills prêts |
-| **Phase 01 — Backend FastAPI Local** | À faire | 0 % | Prochaine phase à lancer après validation |
+| **Phase 00 — Initialisation & Architecture** | Terminée | 100 % | Livrables relus lors de la reprise Codex et versions du poste Windows contrôlées |
+| **Phase 01 — Backend FastAPI Local** | Terminée | 100 % | P01-T01 à P01-T06 vérifiées sur Windows |
 | **Phase 02 — Outil CLI Publication Privée** | À faire | 0 % | Dépend de Phase 01 |
 | **Phase 03 — Socle Flutter & Design System** | À faire | 0 % | Peut démarrer après Phase 00 (alignée avec Phase 01) |
 | **Phase 04 — Écrans Éditoriaux & Cache** | À faire | 0 % | Dépend de Phases 01 & 03 |
@@ -15,3 +15,33 @@
 | **Phase 06 — Qualité, Accessibilité & Tests E2E** | À faire | 0 % | Dépend de Phase 05 |
 | **Phase 07 — Infra Cloud, Docker & CI/CD** | À faire | 0 % | Dépend de Phase 06 + autorisation cloud explicite |
 | **Phase 08 — Release Android & iOS** | À faire | 0 % | Dépend de Phase 07 |
+
+## Preuves de validation
+
+L’audit de reprise a confirmé la présence des dix ADR, des treize écrans et
+du système de design Stitch. Les liens relatifs de la documentation ont
+été contrôlés. L’architecture locale, les frontières cloud et les décisions
+de confidentialité des ADR ont été conservées. Les enveloppes et les bornes
+laissées ouvertes par le contrat initial figurent dans
+[le contrat REST](../architecture/api-design.md). Les quatre skills Noema
+sont utilisables depuis la même arborescence par Codex et Antigravity.
+
+| Tâche | Preuve |
+|---|---|
+| P01-T01 | `uv sync`, `uv lock --check` et les commandes de version Ruff, Pyright et Pytest ont réussi sur Windows. Python 3.14.10 est la version locale de référence. La suite passe aussi sur Python 3.12.12. |
+| P01-T02 | Tests Pydantic Settings, CORS, quota local, corrélation et erreurs `422`/`500`. Les sondes ont répondu sur Uvicorn. |
+| P01-T03 | Tests de validation des modèles, dates UTC, contraintes média, références et états éditoriaux. |
+| P01-T04 | Tests lecture/écriture JSON, catalogue absent ou corrompu, concurrence et conservation de l’instantané après échec de remplacement. |
+| P01-T05 | Requêtes HTTP réelles `200`, `206`, `400`, `404`, `416`. La plage `0-1023` a renvoyé `Content-Range: bytes 0-1023/7268`, `Content-Length: 1024` et `Accept-Ranges: bytes`. Les tests couvrent également les jonctions Windows et les médias archivés. |
+| P01-T06 | Routes catalogue et recherche vérifiées sur Uvicorn, cache conditionnel `304`, mauvaise requête `422` et catalogue corrompu `503`. Swagger et ses ressources locales répondent `200`. Pytest contrôle la correspondance avec `backend/openapi.json`. |
+
+`uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright`
+et `uv run pytest` ont réussi. Sur chacune des deux versions de Python,
+93 tests ont réussi, zéro a échoué et zéro a été ignoré. `uv audit --locked`
+n’a signalé aucune vulnérabilité connue sur les dépendances Python résolues.
+
+La recette HTTP a validé les URL annoncées pour l’émulateur et la redirection
+USB avec un serveur lié à `127.0.0.1`. La connexion depuis un appareil
+physique et la lecture Flutter restent à vérifier lors de l’intégration
+mobile. La protection réseau distribuée et les adaptateurs cloud relèvent
+de la phase 07.

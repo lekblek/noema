@@ -66,6 +66,8 @@ storage/
 data/local/
 *.mp3
 *.m4a
+# Fixture audio synthétique reproductible.
+!/backend/tests/fixtures/tone.m4a
 *.aac
 *.ogg
 *.wav

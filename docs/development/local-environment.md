@@ -1,28 +1,43 @@
 # Environnement local de développement
 
-## 1. Principe Local-First
+Le [backend Noema](../../backend/README.md) démarre en local avec un catalogue
+JSON et un stockage sur disque. La commande de lancement lit le `.env` à la
+racine du dépôt. Le jeu de démonstration de la phase 01 est isolé dans un
+répertoire temporaire et contient de l’audio synthétique.
 
-Toute la chaîne Noema fonctionne sans accès cloud ni compte GCP :
-1. `tools/publisher` lit des brouillons locaux, normalise l'audio via `ffmpeg`, vérifie via `ffprobe`, écrit dans `./storage/media/` et met à jour `./data/local/catalog.json`.
-2. `backend/` démarre Uvicorn sur `http://127.0.0.1:8000`, lit `./data/local/catalog.json` et sert `/media/...` avec support HTTP `Range`.
-3. `mobile/` pointe vers `http://10.0.2.2:8000/v1` (émulateur Android) ou `http://127.0.0.1:8000/v1` (via `adb reverse`).
+## Démarrage PowerShell
 
-## 2. Démarrage type (à partir des Phases 01–03)
+Depuis la racine du dépôt, ouvrir le backend sur la boucle locale.
 
 ```powershell
-# 1. Copier le modèle d'environnement
-Copy-Item .env.example .env
-
-# 2. Backend (dans backend/)
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+Set-Location backend
 uv sync
-uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-
-# 3. Publication d'un jeu de test (dans tools/publisher/)
-uv sync
-uv run noema-publish seed-themes ../../data/seed/themes.yaml
-uv run noema-publish publish ../../data/seed/ep-017
-
-# 4. Mobile (dans mobile/)
-flutter pub get
-flutter run --dart-define=NOEMA_API_BASE_URL=http://10.0.2.2:8000/v1
+uv run python -m app
 ```
+
+Pour recharger le code automatiquement pendant le développement, utiliser
+`uv run uvicorn app.main:create_app --factory --reload --host 127.0.0.1 --port 8000 --no-access-log --no-proxy-headers`.
+Cette variante reçoit son adresse et son port via les options Uvicorn. Le
+lanceur Python lit `BACKEND_HOST` et `BACKEND_PORT`.
+
+## Accès depuis Android
+
+L’adresse de l’API et celle des médias doivent toutes deux être accessibles
+depuis le client. L’émulateur Android utilise
+`http://10.0.2.2:8000/v1` pour l’API et le serveur est lancé avec
+`$env:PUBLIC_MEDIA_BASE_URL = 'http://10.0.2.2:8000/media'`. L’alias
+`10.0.2.2` cible la boucle locale de la machine hôte. Le serveur peut donc
+continuer d’écouter sur `127.0.0.1`.
+[Documentation de l’émulateur Android](https://developer.android.com/studio/run/emulator-networking-address).
+
+Pour un téléphone Android physique relié en USB et autorisé par ADB, exécuter
+`adb reverse tcp:8000 tcp:8000`, utiliser `http://127.0.0.1:8000/v1`
+comme URL de l’API et conserver `http://127.0.0.1:8000/media` pour les médias.
+[Documentation de la redirection ADB](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server#set-up-reverse-port-forwarding-with-adb).
+
+Réserver l’accès Wi-Fi aux essais qui en ont besoin. Renseigner l’IPv4 privée
+du poste dans `BACKEND_HOST` et dans les deux URL, autoriser l’accès dans
+le pare-feu Windows uniquement depuis le réseau privé de test et garder le
+port fermé sur le routeur. La distribution et Swagger sont des services de
+développement.

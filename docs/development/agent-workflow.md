@@ -1,4 +1,4 @@
-# Configuration des agents et outils Antigravity
+# Configuration des agents Noema
 
 ## 1. État réel inspecté dans l'installation Antigravity (Phase 00)
 
@@ -34,7 +34,25 @@ L'inspection du Marketplace Antigravity a identifié les plugins pertinents suiv
 
 > **Note sur Google Stitch MCP** : aucun plugin Stitch MCP n'est présent dans le catalogue Marketplace actuel ; les exports Stitch fournis localement dans `design/stitch/` servent de référence directe.
 
-## 3. Protocole de travail par phase (11 étapes)
+## 3. Utilisation avec Codex
+
+Codex lit les règles du dépôt dans `AGENTS.md` et découvre les quatre skills
+Noema dans `.agents/skills/`. Antigravity conserve la même arborescence
+et les mêmes manifestes. La session Codex de phase 01 a chargé
+`noema-phase-workflow`, `noema-python-fastapi` et `noema-security-check`.
+Les outils de qualité et le client de test sont installés par `uv sync` selon
+le verrou du backend. Aucun plugin ni serveur MCP supplémentaire n’est
+nécessaire au workflow local.
+[Documentation OpenAI sur les skills de dépôt](https://developers.openai.com/blog/skills-agents-sdk).
+
+| Besoin | Ressource disponible |
+|---|---|
+| Python, FastAPI et tests | `noema-python-fastapi` et la suite Pytest du dépôt |
+| Revue de sécurité | `noema-security-check`, complété par `uv audit --locked` pour les dépendances Python |
+| Flutter natif et accessibilité | `noema-flutter-ui` et l’audit WCAG des exports Stitch, à utiliser pendant les phases mobiles |
+| Google Cloud | ADR-009 et documentation officielle Google Cloud. Outils et accès à revalider en phase 07. |
+
+## 4. Protocole de travail par phase (11 étapes)
 
 1. Lire la documentation pertinente.
 2. Examiner l'état réel du dépôt.

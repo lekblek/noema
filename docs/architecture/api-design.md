@@ -4,8 +4,9 @@
 
 - **Préfixe de version** : `/v1`
 - **Format** : `application/json; charset=utf-8`
-- **Cache HTTP** : `ETag` / `Cache-Control: public, max-age=60` sur les endpoints de catalogue public.
-- **Documentation interactive** : OpenAPI (`/openapi.json`, `/docs` en dev).
+- **Cache HTTP** : `ETag` calculé à partir de la représentation JSON et `Cache-Control: public, max-age=60` sur les lectures du catalogue. Avec un `If-None-Match` correspondant, le serveur renvoie `304` sans corps.
+- **Erreurs** : [enveloppe JSON et identifiant de corrélation](error-handling.md). Les erreurs et les sondes utilisent `Cache-Control: no-store`.
+- **Contrat** : [OpenAPI versionné](../../backend/openapi.json), servi sous `/openapi.json` et consultable dans Swagger hors ligne sous `/docs` en développement.
 
 ## 2. Endpoints du MVP
 
@@ -18,9 +19,32 @@
 | `GET` | `/v1/episodes/{slug}` | Détails complets d'un épisode | `EpisodeDetailResponse` ou `404` |
 | `GET` | `/v1/themes` | Liste des thèmes avec compteur d'épisodes publiés | `ThemeListResponse` |
 | `GET` | `/v1/search` | Recherche sur titre, résumé, intervenant, notions | `?q=<query>&limit=20` → `SearchResponse` (épisodes + notions liées) |
-| `GET` | `/media/{path:path}` | *(Local dev uniquement)* Distribution média avec `Range` | `200` ou `206 Partial Content` |
+| `GET` | `/media/{path:path}` | Distribution locale des médias publiés avec `Range` | `200`, `206`, `400` (plage invalide), `404`, `416` (plage indisponible) |
 
-## 3. Exemple de contrat `EpisodeSummary` / `EpisodeDetail`
+## 3. Projections publiques et pagination
+
+| Réponse | Champs |
+|---|---|
+| `SanctuaryResponse` | `featured_episode` et `quote` éventuellement nuls, `recent_episodes` (jusqu’à cinq autres épisodes) |
+| `EpisodeListResponse` | `episodes`, `limit`, `offset`, `total` après filtrage |
+| `EpisodeDetailResponse` | `episode` de type `EpisodeDetail` |
+| `ThemeListResponse` | `themes`, avec `episode_count` des seuls épisodes publiés par thème |
+| `SearchResponse` | `episodes`, `related_concepts` (jusqu’à vingt notions, dédupliquées) |
+
+Un résumé inclut les URL et données nécessaires à l’écoute. Le détail ajoute
+`argument`, `concepts` et `questions`. Les dates sont sérialisées en UTC et
+les durées en secondes entières positives.
+
+La pagination utilise `limit` de 1 à 50 (20 par défaut) et `offset` de 0
+à 1 000 000 (0 par défaut). Le filtre `theme` désigne le slug du thème. Les
+épisodes sont triés par date de publication décroissante, puis par slug
+croissant en cas d’égalité. Pour le Sanctuaire, l’épisode publié le plus récent
+sert de repli si aucun épisode publié n’est mis en avant. La recherche accepte
+`q` de 1 à 100 caractères et requiert au moins un terme alphanumérique. Tous
+les termes doivent correspondre parmi le titre, le résumé, l’intervenant ou les
+notions. La comparaison ignore la casse et les accents.
+
+## 4. Exemple de projection `EpisodeDetail`
 
 ```json
 {

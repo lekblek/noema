@@ -4,6 +4,13 @@ Toutes les évolutions notables du projet **Noema** sont documentées dans ce fi
 
 ## [Unreleased]
 
+### Added — Phase 01 (Backend FastAPI local)
+
+- API éditoriale en lecture seule avec Sanctuaire, épisodes, thèmes, recherche accentuée et sondes de santé.
+- Catalogue JSON local validé et remplaçable atomiquement. Audio et couvertures des épisodes publiés servis avec HTTP Range.
+- Cache conditionnel, erreurs HTTP corrélées et contrat OpenAPI exporté. Swagger est disponible hors ligne en développement.
+- Données fictives, médias synthétiques et tests backend.
+
 ### Added — Phase 00 (Initialisation & Architecture)
 - Audit complet des 13 écrans HTML et du design system Google Stitch (`design/stitch/`).
 - Analyse de l'environnement de développement local (Windows, Flutter `3.50.1`, Dart `3.14.0`, Python `3.14.10`, `uv 0.12.19`, FFmpeg/FFprobe `8.1`, Docker `29.10.1`, Android SDK).
