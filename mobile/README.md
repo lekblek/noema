@@ -1,16 +1,55 @@
-# Mobile (`mobile/`)
+# Application Noema
 
-Application mobile **Noema** construite avec **Flutter** et **Dart** (architecture feature-first).
+La phase 03 livre le point d’entrée de l’application et ses composants natifs Material 3. Android et iOS utilisent l’identifiant provisoire `app.noema.podcast`. La configuration native iOS requiert macOS et Xcode pour la recette.
 
-> **Statut Phase 00** : répertoire réservé. L'initialisation du projet Flutter (`flutter create`, `pubspec.yaml`, thème, routage, lecteur audio) débute en **Phase 03** selon [docs/roadmap/steps.md](../docs/roadmap/steps.md).
+## Lancer sur Windows
 
-## Architecture prévue
+Installer Visual Studio ou ses Build Tools avec la charge **Développement Desktop en C++**. Vérifier la chaîne Windows avec `flutter doctor -v`. Si Flutter signale une erreur de liens symboliques pour les plugins, activer le **Mode développeur** dans les paramètres Windows. [Configuration Windows de Flutter](https://docs.flutter.dev/platform-integration/windows/setup).
 
-- `lib/core/` : thème Material 3 personnalisé (`AppTheme`, `NoemaColors`, `NoemaTypography`), client Dio, persistance locale, routeur GoRouter, gestion d'erreurs.
-- `lib/features/sanctuary/` : écran d'accueil éditorial (*Sanctuaire*).
-- `lib/features/catalogue/` : catalogue filtrable et liste d'épisodes.
-- `lib/features/themes/` : thèmes et disciplines philosophiques.
-- `lib/features/search/` : recherche d'épisodes et notions.
-- `lib/features/episode_detail/` : fiche détaillée et partage.
-- `lib/features/player/` : `just_audio` + `audio_service` + `audio_session`, lecteur plein écran et mini-lecteur persistant.
-- `lib/features/settings/` : thème clair/sombre, vitesse par défaut, lecture continue, page *À propos*.
+Depuis la racine du dépôt.
+
+```powershell
+Set-Location mobile
+flutter pub get
+flutter run -d windows
+```
+
+Pour lancer la galerie sur Windows, exécuter `flutter run -d windows -t lib/dev_gallery.dart`. Pour compiler la version Windows x64, exécuter `flutter build windows --release`. L’exécutable et ses ressources se trouvent dans `build/windows/x64/runner/Release/`. Conserver le dossier avec ses DLL et son répertoire `data/`.
+
+## Lancer sur un émulateur Android
+
+Depuis la racine du dépôt, avec Flutter et un émulateur Android configurés.
+
+```powershell
+Set-Location mobile
+flutter pub get
+flutter devices
+flutter run -d emulator-5554
+```
+
+La galerie de développement utilise des données synthétiques. Elle permet de changer de thème et de simuler les textes longs, le texte agrandi, le mouvement réduit et les états de chargement, d’erreur et de résultat vide. Une compilation release du point d’entrée de la galerie affiche l’application standard.
+
+```powershell
+flutter run -d emulator-5554 -t lib/dev_gallery.dart
+```
+
+## Organisation
+
+- `lib/app.dart` applique la locale française et les thèmes Ivoire et Obsidienne.
+- `lib/core/theme/` contient les couleurs, styles typographiques, espacements, rayons et durées.
+- `lib/core/widgets/` reçoit des valeurs de présentation et des callbacks. Les cartes acceptent un `ImageProvider` ou utilisent la couverture embarquée.
+- `lib/features/splash/` contient l’écran d’ouverture. Voir la [passation phase 04](../docs/development/phase-04-handoff.md) pour l’intégration éditoriale.
+- `lib/dev/` et `integration_test/` hébergent la galerie et sa recette Android.
+
+## Vérifier
+
+```powershell
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+flutter test --coverage
+flutter build apk --debug
+flutter test -d emulator-5554 integration_test/gallery_test.dart
+```
+
+Les [preuves de validation](../docs/audits/phase-03/validation-evidence.md) décrivent la chaîne Windows utilisée et l’environnement de référence des tests golden. Voir aussi les [sources des ressources](../docs/audits/phase-03/asset-provenance.md).

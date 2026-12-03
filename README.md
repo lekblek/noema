@@ -10,6 +10,8 @@
 
 L’[index de la documentation Noema](docs/README.md) relie les guides, les contrats, les décisions et les preuves de validation.
 
+Le [socle Flutter](mobile/README.md) se lance localement sur Android et dans une fenêtre native sous Windows. Sa galerie de développement présente les composants Material 3 dans les thèmes Obsidienne et Ivoire.
+
 ```text
 noema/
 ├── .agents/                  # Skills du projet pour Codex et Antigravity

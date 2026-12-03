@@ -4,6 +4,12 @@ Toutes les évolutions notables du projet **Noema** sont documentées dans ce fi
 
 ## [Unreleased]
 
+### Socle Flutter — Phase 03
+
+- Projet Android/iOS en français, thème Obsidienne par défaut et thème Ivoire.
+- Polices locales sous OFL 1.1, emblème vectoriel, icônes natives et couverture de repli.
+- Treize composants réutilisables, galerie de développement et tests de contraste, d’accessibilité et de rendu.
+
 ### Consolidation — Phase 02.5
 
 - Contrat HTTP local précisé pour la revalidation et les métadonnées média. Swagger hors ligne livré dans le package backend.

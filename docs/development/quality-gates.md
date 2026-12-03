@@ -11,9 +11,11 @@ Aucune phase ou tâche ne peut être validée sans passage complet des portes ap
 - `uv run pytest` → 100 % des tests passés
 
 ## 2. Application mobile (`mobile/`)
+- `flutter pub get` et contrôle des dépendances verrouillées avec `flutter pub outdated` et le service d’avis de sécurité.
 - `dart format --output=none --set-exit-if-changed .` → 0 écart
 - `flutter analyze` → 0 erreur, 0 warning
 - `flutter test` → 100 % des tests unitaires, widget et golden verts
+- `flutter test --coverage`, `flutter build apk --debug` et recette d’intégration sur Android. Consigner la portée de la couverture et les limites natives.
 - Vérification accessibilité : 0 cible tactile < `48×48dp`, contraste thème clair/sombre validé, support `textScaler = 2.0`.
 
 ## 3. Sécurité & Documentation

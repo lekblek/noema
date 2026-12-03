@@ -4,7 +4,11 @@
 
 Garantir que l'application Flutter reconstruite nativement respecte fidèlement l'esthétique des 13 écrans `design/stitch/*/code.html`, dans les deux thèmes (*Obsidienne* et *Ivoire*) et sur différentes densités d'écran.
 
-## 2. Méthode de contrôle en Phase 04 / 05 / 06
+## 2. Référence des composants de phase 03
+
+La [revue du socle](../audits/phase-03/visual-review.md) relie les treize composants aux maquettes. Les golden tests isolent chaque composant dans les deux thèmes, avec les polices embarquées. Les captures Android contrôlent la composition et les zones de sécurité de la galerie.
+
+## 3. Méthode de contrôle en Phase 04 / 05 / 06
 
 1. **Golden Tests Flutter (`matchesGoldenFile`)** :
    - Générer et valider des captures de référence pour chaque écran clé et composant critique en thème sombre ET en thème clair :

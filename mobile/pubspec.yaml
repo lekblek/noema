@@ -1,0 +1,57 @@
+name: noema
+description: Sanctuaire éditorial pour les podcasts et réflexions philosophiques.
+publish_to: none
+version: 0.3.0+1
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.1'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.12.0
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.5
+  dio: ^5.11.1
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.12.0
+  cached_network_image: ^4.1.1
+  material_symbols_icons: ^4.2960.0
+  share_plus: ^13.3.1
+  package_info_plus: ^10.2.2
+  shared_preferences: ^2.5.6
+  drift: ^2.35.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.17.1
+  freezed: ^4.0.3
+  json_serializable: ^6.15.2
+  drift_dev: ^2.35.3
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/cover_fallback.png
+    - assets/fonts/Playfair-OFL.txt
+    - assets/fonts/Poppins-OFL.txt
+    - assets/fonts/SourceCodePro-OFL.txt
+  fonts:
+    - family: Playfair
+      fonts:
+        - asset: assets/fonts/Playfair.ttf
+        - asset: assets/fonts/Playfair-Italic.ttf
+          style: italic
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+    - family: Source Code Pro
+      fonts:
+        - asset: assets/fonts/SourceCodePro.ttf

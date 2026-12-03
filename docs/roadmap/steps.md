@@ -170,34 +170,38 @@ Consulter les [preuves de vérification de la phase 02](progress.md#preuves-de-v
 ## Phase 03 — Socle Mobile Flutter & Design System
 
 ### Sous-phase 03.1 — Initialisation Flutter et ressources
-- [ ] **P03-T01 — Initialiser le projet Flutter dans `mobile/`**
+- [x] **P03-T01 — Initialiser le projet Flutter dans `mobile/`**
   - **Objectif** : Créer le squelette Flutter (`flutter create`), configurer `pubspec.yaml` (Riverpod, GoRouter, Dio, Freezed, `cached_network_image`, `material_symbols_icons`, `share_plus`, `package_info_plus`, `shared_preferences`, `drift`), `analysis_options.yaml` strict et l'arborescence feature-first.
   - **Dépendances** : `P00-T05`, `P025-T05`.
   - **Fichiers concernés** : `mobile/pubspec.yaml`, `mobile/pubspec.lock`, `mobile/analysis_options.yaml`, `mobile/lib/**`.
   - **Critères d'acceptation** : `flutter analyze` et `flutter test` passent à zéro erreur sur le squelette.
   - **Vérifications nécessaires** : `flutter analyze`, `flutter test`.
+  - **Preuve** : [Analyse, compilation et démarrage Android](../audits/phase-03/validation-evidence.md).
 
-- [ ] **P03-T02 — Embarquer les polices typographiques et fallback visuels**
+- [x] **P03-T02 — Embarquer les polices typographiques et fallback visuels**
   - **Objectif** : Ajouter les fichiers `.ttf` locaux (`Playfair`, `Poppins`, `Source Code Pro` sous licence SIL OFL 1.1) et l'asset de couverture fallback dans `mobile/assets/` et `pubspec.yaml`.
   - **Dépendances** : `P03-T01`.
   - **Fichiers concernés** : `mobile/assets/fonts/*`, `mobile/assets/images/*`, `mobile/pubspec.yaml`.
   - **Critères d'acceptation** : Polices rendues hors-ligne dans les tests widget/golden. Les actifs locaux sont accompagnés de leurs licences et de leur provenance. Les substitutions cartographiées dans la passation couvrent les actifs distants.
-  - **Vérifications nécessaires** : Test widget vérifiant la famille de police chargée.
+  - **Vérifications nécessaires** : Chargement des polices dans les golden tests et contrôle des ressources hors connexion.
+  - **Preuve** : [Provenance et empreintes](../audits/phase-03/asset-provenance.md), [démarrage hors connexion](../audits/phase-03/visual-review.md#captures-android).
 
 ### Sous-phase 03.2 — Thème Material 3 et composants partagés
-- [ ] **P03-T03 — Implémenter les jetons de design et `NoemaTheme` (Sombre & Clair)**
+- [x] **P03-T03 — Implémenter les jetons de design et `NoemaTheme` (Sombre & Clair)**
   - **Objectif** : Traduire tous les jetons `colors`, `typography` (`tabularFigures`), `spacing`, `radii` et `motion` avec correctif WCAG AA en thème clair (`onSurfaceVariant`/`secondary` sur 12px).
   - **Dépendances** : `P03-T02`.
   - **Fichiers concernés** : `mobile/lib/core/theme/noema_colors.dart`, `mobile/lib/core/theme/noema_typography.dart`, `mobile/lib/core/theme/noema_tokens.dart`, `mobile/lib/core/theme/noema_theme.dart`, `mobile/test/core/theme/noema_theme_test.dart`.
   - **Critères d'acceptation** : Tous les tokens correspondent exactement à `docs/design/design-tokens.md` ; ratios de contraste testés unitairement (`>= 4.5:1`).
   - **Vérifications nécessaires** : `flutter test test/core/theme/noema_theme_test.dart`.
+  - **Preuve** : [Jetons et ratios de contraste](../audits/phase-03/validation-evidence.md#ratios-calculés).
 
-- [ ] **P03-T04 — Implémenter les composants réutilisables et l'emblème vectoriel**
+- [x] **P03-T04 — Implémenter les composants réutilisables et l'emblème vectoriel**
   - **Objectif** : Créer `NoemaEmblemPainter`, `NoemaAppBar`, `NoemaPrimaryButton`, `NoemaSecondaryButton`, `NoemaIconButton` (`>= 48×48dp`), `EpisodeListCard`, `FeaturedEpisodeCard`, `ThemeCategoryCard`, `EditorialQuoteBlock`, `NoemaSearchBar`, `NoemaSkeletonCard`, `NoemaEmptyState`, `NoemaErrorState`.
   - **Dépendances** : `P03-T03`.
   - **Fichiers concernés** : `mobile/lib/core/widgets/*.dart`, `mobile/test/core/widgets/*.dart`.
   - **Critères d'acceptation** : Chaque composant respecte `>= 48dp`, supporte `textScaler = 2.0`, `disableAnimationsOf` et possède des tests widget + golden (sombre & clair).
   - **Vérifications nécessaires** : `flutter analyze`, `flutter test test/core/widgets/`.
+  - **Preuve** : [Matrice et revue des composants](../audits/phase-03/final-report.md#traçabilité), [captures Android](../audits/phase-03/visual-review.md#captures-android).
 
 ---
 

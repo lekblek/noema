@@ -1,6 +1,6 @@
 # Inventaire des ressources graphiques (Asset Inventory)
 
-## 1. Polices typographiques (à embarquer dans `mobile/assets/fonts/`)
+## 1. Polices typographiques (embarquées dans `mobile/assets/fonts/`)
 
 | Famille | Source légale | Fichiers requis |
 | :--- | :--- | :--- |
@@ -8,7 +8,7 @@
 | **Poppins** | [SIL OFL 1.1](https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/OFL.txt) | Graisses 400 et 500 |
 | **Source Code Pro** | [SIL OFL 1.1](https://raw.githubusercontent.com/google/fonts/main/ofl/sourcecodepro/OFL.txt) | Graisses 400 et 500 et chiffres tabulaires |
 
-Les familles et graisses sont le contrat graphique. Les noms physiques des fichiers dépendent de la version distribuée. En phase 03, relever les révisions de source, joindre les notices OFL et vérifier le rendu hors ligne.
+Les familles et graisses sont le contrat graphique. Les noms physiques des fichiers dépendent de la version distribuée. Les révisions, notices OFL, empreintes et correspondances des glyphes sont consignées dans la [provenance des ressources mobiles](../audits/phase-03/asset-provenance.md).
 
 ## 2. Iconographie et emblèmes
 
@@ -22,4 +22,4 @@ Les familles et graisses sont le contrat graphique. Les noms physiques des fichi
 - **Stratégie MVP** :
   1. Couvertures géométriques synthétiques générées par `noema-demo` dans le stockage média propre à la démonstration. [Jeu de démonstration](../../data/seed/README.md).
   2. En production, couvertures servies depuis **Google Cloud Storage** au format WebP produit par le CLI (`800×800px`, sans métadonnées EXIF).
-  3. Asset de repli embarqué (`mobile/assets/images/cover_fallback.png` ou widget vectoriel `NoemaCoverPlaceholder`) affiché en cas d'image manquante ou hors-ligne non cachée.
+  3. Asset de repli embarqué (`mobile/assets/images/cover_fallback.png`) affiché lorsque la carte ne reçoit pas de couverture ou lorsque son chargement échoue.

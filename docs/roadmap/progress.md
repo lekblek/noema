@@ -1,6 +1,6 @@
 # Suivi de progression (Progress)
 
-*Dernière mise à jour le 2026-12-03 après validation de la phase 02.5.*
+*Dernière mise à jour le 2026-12-03 après validation de la phase 03.*
 
 ## Synthèse par phase
 
@@ -10,7 +10,7 @@
 | **Phase 01 — Backend FastAPI Local** | Terminée | 100 % | P01-T01 à P01-T06 vérifiées sur Windows |
 | **Phase 02 — Outil CLI Publication Privée** | Terminée | 100 % | P02-T01 à P02-T05 vérifiées sur Windows |
 | **Phase 02.5 — Audit et consolidation** | Terminée | 100 % | P025-T01 à P025-T05 validées. [Verdict et conditions Flutter](../audits/phase-02.5/final-report.md) |
-| **Phase 03 — Socle Flutter & Design System** | À faire | 0 % | Dépend de la passation P025-T05 |
+| **Phase 03 — Socle Flutter & Design System** | Terminée | 100 % | P03-T01 à P03-T04 validées. [Rapport de phase 03](../audits/phase-03/final-report.md) |
 | **Phase 04 — Écrans Éditoriaux & Cache** | À faire | 0 % | Dépend de Phases 01 & 03 |
 | **Phase 05 — Lecteur Audio & Reprise Locale** | À faire | 0 % | Dépend de Phase 04 |
 | **Phase 06 — Qualité, Accessibilité & Tests E2E** | À faire | 0 % | Dépend de Phase 05 |
@@ -85,3 +85,15 @@ le coût du catalogue JSON à trois tailles et les seuils à surveiller.
 [Preuves détaillées](../audits/phase-02.5/validation-evidence.md) ·
 [Benchmark](../audits/phase-02.5/performance-review.md) ·
 [Passation Flutter](../development/phase-03-handoff.md).
+
+## Preuves de validation de la phase 03
+
+Les quatre tâches du socle Flutter ont été vérifiées. La suite compte
+115 tests réussis, dont 26 golden, et un scénario d’intégration sur Android.
+L’application et la galerie ont démarré sur un profil Pixel 7 Pro, avec
+recette des thèmes, du texte jusqu’à 2× et des ressources hors connexion.
+La preuve iOS requiert un poste macOS et la recette de distribution.
+
+[Preuves détaillées](../audits/phase-03/validation-evidence.md) ·
+[Captures Android](../audits/phase-03/visual-review.md#captures-android) ·
+[Passation phase 04](../development/phase-04-handoff.md).
