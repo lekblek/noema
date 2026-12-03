@@ -1,0 +1,12 @@
+# Registre des risques
+
+| ID | Risque | Probabilité | Impact | Stratégie d'atténuation |
+| :--- | :--- | :--- | :--- | :--- |
+| **RSK-01** | Expiration ou illégalité des URLs d'images `lh3.googleusercontent.com/aida/...` présentes dans Stitch | Certaine | Élevé | Interdire ces URLs en prod ; créer des médias de seed locaux et un fallback vectoriel Flutter dès Phase 02/03 |
+| **RSK-02** | Écarts WCAG AA des exports Stitch (contraste `#737873` en clair ~4.27:1, cibles `36px`) | Certaine | Moyen | Corriger systématiquement dans le thème Flutter (`onSurfaceVariant` / `secondary`, cibles `>= 48dp`) et vérifier par tests |
+| **RSK-03** | Restrictions arrière-plan Android (Android 13/14+ `FOREGROUND_SERVICE_MEDIA_PLAYBACK`) ou iOS (`Info.plist`) coupant l'audio | Moyenne | Critique | Configurer `audio_service` + `audio_session` selon la doc officielle et tester sur appareil/émulateur en veille |
+| **RSK-04** | Seeking audio lent ou impossible (`just_audio` sans HTTP `Range` ou atome `moov` en fin de fichier) | Moyenne | Élevé | Encoder en `.m4a` avec `-movflags +faststart` en Phase 02 ; tester `206 Partial Content` sur `/media` en Phase 01 |
+| **RSK-05** | Blocage réseau/télémétrie Flutter en environnement restreint Windows ou `ANDROID_HOME` absent | Observée | Moyen | Documenter variables Windows (`ANDROID_HOME`, `--suppress-analytics`), embarquer les polices TTF localement |
+| **RSK-06** | Absence de macOS/Xcode sur le poste Windows actuel pour compiler iOS | Certaine | Élevé | Prévoir runner GitHub Actions `macos-latest` pour validation et archive iOS en Phases 07–08 |
+| **RSK-07** | Dépassement de coûts cloud (egress audio via Cloud Run) | Faible | Élevé | Distribution directe depuis GCS (ADR-006), `min-instances=0`, `max-instances` borné, alertes budget GCP |
+| **RSK-08** | Pollution du périmètre MVP par des fonctionnalités sociales/comptes | Faible | Moyen | Règle stricte dans `AGENTS.md` et checklist `noema-security-check` |

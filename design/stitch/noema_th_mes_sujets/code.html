@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noema — Thèmes &amp; Sujets</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-obsidian': '#121412',
+        'brand-sage': '#2E4035',
+        'brand-sand': '#C8B08E',
+        'brand-ivory': '#FAF9F5',
+        'light-primary': '#182A20',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2E4035',
+        'light-on-primary-container': '#D3E8D8',
+        'light-secondary': '#6E5B3F',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F9DFBA',
+        'light-on-secondary-container': '#3D2E15',
+        'light-tertiary': '#372022',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#4F3537',
+        'light-on-tertiary-container': '#FFDADB',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#FAF9F5',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#FAF9F5',
+        'light-surface-dim': '#DADAD6',
+        'light-surface-bright': '#FAF9F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F0',
+        'light-surface-container': '#EEEEEA',
+        'light-surface-container-high': '#E8E8E4',
+        'light-surface-container-highest': '#E2E3DF',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#DFE4DE',
+        'light-on-surface-variant': '#434844',
+        'light-outline': '#737873',
+        'light-outline-variant': '#C3C8C2',
+        'light-inverse-surface': '#2F312E',
+        'light-inverse-on-surface': '#F1F1ED',
+        'light-inverse-primary': '#B7CCBD',
+        'dark-primary': '#B7CCBD',
+        'dark-on-primary': '#23342A',
+        'dark-primary-container': '#2E4035',
+        'dark-on-primary-container': '#D3E8D8',
+        'dark-secondary': '#DCC3A0',
+        'dark-on-secondary': '#3D2E15',
+        'dark-secondary-container': '#554429',
+        'dark-on-secondary-container': '#F9DFBA',
+        'dark-tertiary': '#E3BDBF',
+        'dark-on-tertiary': '#422A2C',
+        'dark-tertiary-container': '#4F3537',
+        'dark-on-tertiary-container': '#FFDADB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E2E3DF',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#383A37',
+        'dark-surface-container-lowest': '#0D0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#292A28',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E2E3DF',
+        'dark-surface-variant': '#434844',
+        'dark-on-surface-variant': '#C3C8C2',
+        'dark-outline': '#8D928D',
+        'dark-outline-variant': '#434844',
+        'dark-inverse-surface': '#E2E3DF',
+        'dark-inverse-on-surface': '#2F312E',
+        'dark-inverse-primary': '#506356',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '300ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,5..1200,400..700;1,5..1200,400..600&amp;family=Poppins:wght@400;500;600&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Shared Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between">
+      <div class="flex flex-col">
+        <span class="font-display text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Noema</span>
+        <span class="font-label text-label-sm text-light-secondary dark:text-dark-secondary" data-design-text-token="label-sm">Disciplines &amp; Sujets</span>
+      </div>
+      <div class="flex items-center gap-gutter-xs">
+        <a href="../search/SearchResults.html" aria-label="Rechercher" class="inline-flex items-center justify-center w-[48px] h-[48px] rounded-full text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]">search</span>
+        </a>
+        <a href="../settings/Settings.html" aria-label="Paramètres" class="inline-flex items-center justify-center w-[48px] h-[48px] rounded-full text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]">tune</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin pb-44 flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-sm">
+        <h1 class="font-display text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface" data-design-text-token="display-lg-mobile">
+          Thèmes &amp; Sujets
+        </h1>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+          Six axes d&#39;interrogation pour arpenter la pensée contemporaine et classique.
+        </p>
+      </div>
+
+      <section aria-label="Catégories philosophiques" class="grid grid-cols-1 gap-gutter-md">
+        <a href="../catalogue/Catalogue.html" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/40 dark:border-dark-outline-variant/40 p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-sm">6 épisodes</span>
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Conscience &amp; Esprit</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Phénoménologie, attention et vie intérieure.</p>
+          </div>
+          <span class="material-symbols-outlined text-[22px] text-light-outline dark:text-dark-outline shrink-0" aria-hidden="true">arrow_forward</span>
+        </a>
+
+        <a href="../catalogue/Catalogue.html" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/40 dark:border-dark-outline-variant/40 p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-sm">5 épisodes</span>
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Existence &amp; Liberté</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Choix, finitude, absurde et responsabilité.</p>
+          </div>
+          <span class="material-symbols-outlined text-[22px] text-light-outline dark:text-dark-outline shrink-0" aria-hidden="true">arrow_forward</span>
+        </a>
+
+        <a href="../catalogue/Catalogue.html" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/40 dark:border-dark-outline-variant/40 p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-sm">4 épisodes</span>
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Psychologie des profondeurs</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Mémoire, désir, inconscient et langage.</p>
+          </div>
+          <span class="material-symbols-outlined text-[22px] text-light-outline dark:text-dark-outline shrink-0" aria-hidden="true">arrow_forward</span>
+        </a>
+
+        <a href="../catalogue/Catalogue.html" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant/40 dark:border-dark-outline-variant/40 p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-sm">3 épisodes</span>
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Éthique &amp; Nature humaine</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Altérité, solitude choisie et justice.</p>
+          </div>
+          <span class="material-symbols-outlined text-[22px] text-light-outline dark:text-dark-outline shrink-0" aria-hidden="true">arrow_forward</span>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- Persistent Mini-Player + Bottom Navigation -->
+    <div class="fixed bottom-0 inset-x-0 z-30 max-w-md mx-auto bg-light-surface-container-low dark:bg-dark-surface-container-low border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+      <div class="px-gutter-md py-gutter-sm border-b border-light-outline-variant/30 dark:border-dark-outline-variant/30 flex items-center gap-gutter-md">
+        <a href="../audio-player/AudioPlayer.html" class="flex items-center gap-gutter-md flex-1 min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDS2HKRG1a6P72c-lfccI7BoF7ylnPI27QmiJld-rlC3c-xWNyzbYyBRn5Fs3Cf_ycnd_We34YEyGTMagxZ0rTH85QXf-HdqphvRZzGbKYfofOEgMlmtbteRdgrGtOkS_0y0id-Cuva2U5T3POzUzEoR9Lp1hosGsYtCww-9RTGYVBSBedBNfTnVys0zNt1zB1HNoJx57WWGI02M_lkeWGGQy8Pj26U9mdcbtgmceQVCbbscd4K2SbjTldOpj1siEM1" alt="Épisode en cours" class="w-11 h-11 rounded-sm object-cover shrink-0">
+          <div class="flex flex-col min-w-0 flex-1">
+            <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="title-md">Les frontières de la conscience</span>
+            <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-sm">14:28 / 42:10</span>
+          </div>
+        </a>
+        <button id="mini-play-btn" type="button" aria-label="Lecture ou pause" class="inline-flex items-center justify-center w-[48px] h-[48px] rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container shrink-0">
+          <span id="mini-play-icon" class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">pause</span>
+        </button>
+      </div>
+      <div class="w-full h-1 bg-light-surface-container-highest dark:bg-dark-surface-container-highest">
+        <div class="h-full w-1/3 bg-light-secondary dark:bg-dark-secondary"></div>
+      </div>
+
+      <nav aria-label="Navigation principale" class="grid grid-cols-3 min-h-[60px]">
+        <a href="../home/Home.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]">spa</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Sanctuaire</span>
+        </a>
+        <a href="../catalogue/Catalogue.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]">library_books</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Catalogue</span>
+        </a>
+        <a href="../categories/Categories.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-primary dark:text-dark-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">interests</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Thèmes</span>
+        </a>
+      </nav>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('mini-play-btn');
+      var icon = document.getElementById('mini-play-icon');
+      if (btn && icon) {
+        btn.addEventListener('click', function () {
+          icon.textContent = icon.textContent.trim() === 'pause' ? 'play_arrow' : 'pause';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,17 @@
+# Stratégie de test
+
+## 1. Pyramide de tests
+
+1. **Tests unitaires** :
+   - **Python (`pytest`)** : services de catalogue, recherche, validation schémas Pydantic, parseurs `ffprobe`, contrôleurs de sécurité (path traversal, magic bytes).
+   - **Flutter (`flutter_test`)** : notifiers Riverpod, mapping erreurs `AppFailure`, dépôts Drift (en mémoire), formatage des durées et logique d'état du lecteur.
+2. **Tests de widgets et Golden Tests (`flutter_test`)** :
+   - Rendu des écrans clés en thèmes sombre et clair, états de chargement/vide/erreur, vérification des `Semantics`, absence d'overflow sous `textScaler = 2.0`.
+3. **Tests d'intégration** :
+   - **Backend (`pytest` + `TestClient` / `httpx`)** : endpoints `/v1/*`, `/health/*`, `/media/*` incluant tests réels HTTP `Range: bytes=0-511` → `206 Partial Content`.
+   - **Publisher CLI** : test bout-en-bout sur un échantillon audio synthétisé via `ffmpeg -f lavfi -i sine=...` + image Pillow.
+   - **Mobile (`integration_test`)** : parcours critique Sanctuaire → Catalogue → Détails → Lecture/Pause → Reprise après redémarrage → Paramètres.
+
+## 2. Règle d'or
+
+Aucun test ignoré (`skip`), aucun mock contournant la logique métier testée ; toute correction de bug commence par un test reproduisant le bug.
