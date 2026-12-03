@@ -1,9 +1,10 @@
 import math
 import sys
+import wave
 from pathlib import Path
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from publisher.audio_processor import AudioProcessor, has_faststart
 from publisher.config import PublisherSettings
@@ -112,6 +113,17 @@ def test_reject_missing_executable(settings: PublisherSettings) -> None:
     assert failure.value.exit_code == 4
 
 
+def test_silent_audio_is_rejected(tmp_path: Path, settings: PublisherSettings) -> None:
+    source = tmp_path / "silence.wav"
+    with wave.open(str(source), "wb") as sound:
+        sound.setnchannels(1)
+        sound.setsampwidth(2)
+        sound.setframerate(44100)
+        sound.writeframes(b"\x00\x00" * (44100 * 12))
+    with pytest.raises(PublisherError, match="Loudness non mesurable"):
+        AudioProcessor(settings).inspect(source)
+
+
 def test_tool_discovery_ignores_implicit_working_directory(
     settings: PublisherSettings,
     tmp_path: Path,
@@ -123,6 +135,7 @@ def test_tool_discovery_ignores_implicit_working_directory(
     fake.chmod(0o700)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("PATH", str(tmp_path / "absent"))
+    settings = settings.model_copy(update={"ffmpeg_bin": "ffmpeg"})
     with pytest.raises(PublisherError, match="FFmpeg est introuvable"):
         AudioProcessor(settings)
 
@@ -152,6 +165,30 @@ def test_cover_formats_and_metadata_removed(tmp_path: Path, suffix: str, format:
         assert not cover.getexif()
         assert set(cover.info).isdisjoint({"exif", "xmp", "icc_profile"})
     assert original.read_bytes() == source_bytes
+
+
+def test_cover_preserves_palette_transparency(tmp_path: Path) -> None:
+    original = tmp_path / "palette.png"
+    with Image.new("P", (800, 800)) as image:
+        image.putpalette([0, 0, 0, 151, 110, 90])
+        ImageDraw.Draw(image).rectangle((200, 200, 600, 600), fill=1)
+        image.save(original, transparency=0)
+    target = tmp_path / "palette.webp"
+    process_cover(original, target)
+    with Image.open(target) as image, image.getchannel("A") as alpha:
+        assert image.mode == "RGBA"
+        assert alpha.getpixel((100, 100)) == 0
+        assert alpha.getpixel((400, 400)) == 255
+
+
+def test_cover_accepts_cmyk_jpeg(tmp_path: Path) -> None:
+    original = tmp_path / "cmyk.jpg"
+    with Image.new("CMYK", (800, 800), (0, 200, 255, 0)) as image:
+        image.save(original)
+    target = tmp_path / "rgb.webp"
+    process_cover(original, target)
+    with Image.open(target) as image:
+        assert image.mode == "RGB" and image.size == (800, 800)
 
 
 @pytest.mark.parametrize("case", ["small", "spoof", "damaged", "animated"])

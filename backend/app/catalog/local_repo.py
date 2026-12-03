@@ -2,6 +2,7 @@ import os
 from collections.abc import Callable
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from threading import Lock
 from time import sleep
 
 from pydantic import ValidationError
@@ -22,20 +23,41 @@ def _retry_sharing_conflict[T](operation: Callable[[], T]) -> T:
     return operation()
 
 
+type Fingerprint = tuple[int, int, int, int, int]
+
+
+def _fingerprint(info: os.stat_result) -> Fingerprint:
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
 class LocalJsonCatalogRepository:
     def __init__(self, path: Path) -> None:
         self.path = path
+        self._read_lock = Lock()
+        self._cached: tuple[Fingerprint, CatalogSnapshot] | None = None
+
+    def _read_version(self) -> CatalogSnapshot:
+        # Key on the open file, including identity, so an atomic replacement is
+        # observed without relying on a TTL or filesystem timestamp precision.
+        with self._read_lock:
+            with self.path.open("rb") as stream:
+                version = _fingerprint(os.fstat(stream.fileno()))
+                cached = self._cached
+                if cached is not None and cached[0] == version:
+                    return cached[1]
+                data = stream.read()
+                if version != _fingerprint(os.fstat(stream.fileno())):
+                    raise CatalogUnavailable()
+            snapshot = CatalogSnapshot.model_validate_json(data)
+            self._cached = (version, snapshot)
+            return snapshot
 
     def read(self) -> CatalogSnapshot:
         try:
-            data = _retry_sharing_conflict(self.path.read_bytes)
+            return _retry_sharing_conflict(self._read_version)
         except FileNotFoundError:
             return CatalogSnapshot()
-        except OSError as error:
-            raise CatalogUnavailable() from error
-        try:
-            return CatalogSnapshot.model_validate_json(data)
-        except ValidationError as error:
+        except (OSError, ValidationError) as error:
             raise CatalogUnavailable() from error
 
     def write(self, catalog: CatalogSnapshot) -> None:
@@ -50,6 +72,7 @@ class LocalJsonCatalogRepository:
                 os.fsync(file.fileno())
             source = temporary
             _retry_sharing_conflict(lambda: source.replace(self.path))
+            temporary = None
         finally:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)

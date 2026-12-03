@@ -8,11 +8,13 @@ from tempfile import mkdtemp
 
 import click
 from app.core.config import REPO_ROOT
+from app.core.exceptions import NoemaError
 from PIL import Image, ImageDraw
+from pydantic import ValidationError
 
 from publisher.audio_processor import AudioProcessor
 from publisher.config import PublisherSettings
-from publisher.errors import PublisherError
+from publisher.errors import PublisherError, terminal_text, validation_message
 from publisher.pipeline import Publisher
 
 PALETTE = ("#121412", "#2E4035", "#DCC3A0", "#FAF9F5")
@@ -63,20 +65,32 @@ def powershell_value(path: Path) -> str:
 )
 def main(output: Path | None = None) -> None:
     """Générer et publier le catalogue fictif dans un répertoire isolé."""
-    root = Path(mkdtemp(prefix="noema-demo-")) if output is None else output.absolute()
     try:
+        themes = SEED / "themes.yaml"
+        episodes = sorted(SEED.glob("episodes/*/episode.yaml"))
+        if not themes.is_file() or not episodes:
+            raise PublisherError(
+                "Sources de démonstration introuvables. "
+                "Utiliser le dépôt Noema synchronisé avec uv."
+            )
+        settings = PublisherSettings(noema_env="local")
+        versions = AudioProcessor(settings).versions()
+        root = Path(mkdtemp(prefix="noema-demo-")) if output is None else output.absolute()
         if output is not None:
             root.mkdir(parents=True, exist_ok=False)
-        settings = PublisherSettings(
-            noema_env="local",
-            local_catalog_path=root / "catalog.json",
-            local_media_root=root / "media",
+        root = root.resolve(strict=True)
+        publisher = Publisher(
+            settings.model_copy(
+                update={
+                    "local_catalog_path": root / "catalog.json",
+                    "local_media_root": root / "media",
+                }
+            )
         )
-        publisher = Publisher(settings)
-        for version in AudioProcessor(settings).versions():
-            click.echo(version)
-        publisher.seed_themes(SEED / "themes.yaml")
-        for index, metadata in enumerate(sorted(SEED.glob("episodes/*/episode.yaml"))):
+        for version in versions:
+            click.echo(terminal_text(version))
+        publisher.seed_themes(themes)
+        for index, metadata in enumerate(episodes):
             source = root / "sources" / metadata.parent.name
             source.mkdir(parents=True, exist_ok=False)
             copyfile(metadata, source / "episode.yaml")
@@ -84,11 +98,13 @@ def main(output: Path | None = None) -> None:
             draw_cover(source / "cover.png", index)
             report = publisher.publish(source)
             click.echo(
-                f"{report.episode.title} — {report.duration:.2f} s, "
+                f"{terminal_text(report.episode.title)} — {report.duration:.2f} s, "
                 f"{report.loudness:.2f} LUFS, {report.true_peak:.2f} dBTP"
             )
-    except (OSError, PublisherError) as error:
-        raise click.ClickException(str(error)) from error
+    except ValidationError as error:
+        raise click.ClickException(validation_message(error)) from error
+    except (OSError, PublisherError, NoemaError) as error:
+        raise click.ClickException(terminal_text(str(error), multiline=True)) from error
     click.echo(f"Démonstration — {root}")
     click.echo(f"$env:LOCAL_CATALOG_PATH = {powershell_value(root / 'catalog.json')}")
     click.echo(f"$env:LOCAL_MEDIA_ROOT = {powershell_value(root / 'media')}")

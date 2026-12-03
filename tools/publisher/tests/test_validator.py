@@ -5,10 +5,13 @@ from pathlib import Path
 
 import pytest
 
+from publisher import pipeline
+from publisher.audio_processor import AudioAnalysis, AudioProcessor
+from publisher.config import PublisherSettings
 from publisher.demo import SEED
 from publisher.errors import PublisherError
 from publisher.pipeline import Publisher
-from publisher.validator import load_document, validate_source
+from publisher.validator import EpisodeSource, load_document, validate_source
 
 
 def mutate(folder: Path, **changes: object) -> None:
@@ -88,6 +91,14 @@ def test_duplicate_json_keys(tmp_path: Path) -> None:
         load_document(path)
 
 
+def test_yaml_syntax_error_reports_line_without_source_excerpt(tmp_path: Path) -> None:
+    path = tmp_path / "episode.yaml"
+    path.write_text("titre: [valeur de test confidentielle\n", encoding="utf-8")
+    with pytest.raises(PublisherError, match="YAML invalide.*ligne") as result:
+        load_document(path)
+    assert "valeur de test confidentielle" not in str(result.value)
+
+
 def test_unknown_theme_and_invalid_storage_slug(source: Path, publisher: Publisher) -> None:
     mutate(source, theme_id="inconnu")
     with pytest.raises(PublisherError, match="Thème absent"):
@@ -144,3 +155,41 @@ def test_directory_named_like_audio_is_not_a_source(source: Path, publisher: Pub
     audio.mkdir()
     with pytest.raises(PublisherError, match="Type de fichier"):
         validate_source(source, publisher.settings)
+
+
+def test_validation_decodes_a_private_snapshot(
+    source: Path,
+    publisher: Publisher,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = source / "audio.wav"
+    decode = AudioProcessor.inspect
+    paths: list[Path] = []
+
+    def inspect(processor: AudioProcessor, path: Path) -> AudioAnalysis:
+        assert path != original and path.read_bytes() == original.read_bytes()
+        paths.append(path)
+        return decode(processor, path)
+
+    monkeypatch.setattr(AudioProcessor, "inspect", inspect)
+    report = publisher.validate(source)
+    assert report.source.audio == original
+    assert len(paths) == 1 and not paths[0].exists()
+    assert not publisher.storage.root.exists()
+
+
+def test_source_changed_after_preliminary_size_check_is_revalidated(
+    source: Path,
+    publisher: Publisher,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def validate_then_grow(folder: Path, settings: PublisherSettings) -> EpisodeSource:
+        result = validate_source(folder, settings)
+        with result.cover.open("ab") as cover:
+            cover.truncate(2 * 1024 * 1024)
+        return result
+
+    settings = publisher.settings.model_copy(update={"publisher_max_cover_mb": 1})
+    monkeypatch.setattr(pipeline, "validate_source", validate_then_grow)
+    with pytest.raises(PublisherError, match="taille maximale"):
+        Publisher(settings).validate(source)

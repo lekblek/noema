@@ -2,6 +2,7 @@ import json
 from collections.abc import Mapping
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
@@ -142,3 +143,14 @@ def test_catalog_rate_limit_and_expiration(settings: Settings) -> None:
     with pytest.raises(NoemaError):
         limiter.check(69.99)
     limiter.check(70.0)
+
+
+def test_catalog_rate_limit_with_a_mount_prefix(settings: Settings) -> None:
+    mounted = FastAPI()
+    mounted.mount(
+        "/preview", create_app(settings.model_copy(update={"catalog_requests_per_minute": 1}))
+    )
+    with TestClient(mounted) as client:
+        assert client.get("/preview/v1/themes").status_code == 200
+        assert client.get("/preview/v1/themes").status_code == 429
+        assert client.get("/preview/health/ready").status_code == 200

@@ -3,9 +3,9 @@
 ## 1. Python (`backend/`, `tools/publisher/`)
 
 - **Outil unique** : **`uv`** (`0.12.19`). Ne jamais exécuter `pip install` globalement.
-- Les fichiers `pyproject.toml` et `uv.lock` sont versionnés pour garantir des builds reproductibles en local, CI et Docker (`uv sync --frozen`).
+- Les fichiers `pyproject.toml` et `uv.lock` sont versionnés pour garantir des résolutions reproductibles. Exécuter `uv sync --locked` et `uv lock --check` dans chaque projet.
 - Ajouter une dépendance : `uv add <paquet>` (ou `uv add --dev <paquet>` pour lint/types/tests).
-- Auditer les vulnérabilités avant release : `uv run pip-audit` (ou contrôle équivalent en CI).
+- Auditer chaque verrou avec `uv audit --locked`. Pour une mise à jour, consigner le motif, la licence, la version retenue et les tests de non-régression. FFmpeg, FFprobe et les ressources Swagger embarquées se vérifient séparément du verrou Python.
 
 ## 2. Flutter / Dart (`mobile/`)
 

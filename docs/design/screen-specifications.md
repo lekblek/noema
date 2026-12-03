@@ -4,7 +4,7 @@
 - **Structure** : en-tête discret (`Édition I` / `v1.0` en `monoSm`), emblème circulaire géométrique Noema (`96×96dp`, `primaryContainer` + trait `onPrimaryContainer`), titre `Noema` (`displayLgMobile`), signature italique `Écouter. Penser. Questionner.` (`headlineMd`, `secondary`), barre de progression fine (`128×4dp`) et mention `Ouverture du sanctuaire…`.
 - **Comportement** : initialise Riverpod, préférences locales et restauration de session audio en parallèle, puis redirige vers `/sanctuary` (minimum 400ms visuels si chargement instantané, sans jamais bloquer au-delà de l'init locale).
 
-## SCR-02 — Sanctuaire (`noema_sanctuary`)
+## SCR-02 — Sanctuaire (`noema_sanctuaire_sombre` et `noema_sanctuaire_clair`)
 - **En-tête partagé** : *Noema* (`headlineMd`) + *Écouter. Penser. Questionner.* (`labelSm`, `secondary`), boutons `search` et `tune` (`48×48dp` chacun).
 - **Corps scrollable** (espacement `section = 40dp`, padding bas `176dp` si mini-lecteur actif) :
   1. **Réflexion à la une** : bandeau `RÉFLEXION À LA UNE` + `Épisode XX · YY min`, carte bordée `surfaceContainerLow` avec image `h: 192dp`, titre `displayLgMobile`, résumé `bodyMd`, boutons *Écouter l'épisode* (pilule `primary` avec icône `play_arrow`) et *Notes* (lien `secondary`, cible `>= 48dp`).
@@ -22,7 +22,7 @@
 
 ## SCR-05 — Recherche (`noema_r_sultats_de_recherche`)
 - **En-tête contextuel** : bouton retour (`48×48dp`) + titre `Recherche` (`headlineMd`).
-- **Corps** : champ pilule `48dp` (`search`, champ texte autofocus optionnel, bouton `close` `48×48dp` pour effacer), bandeau compteur (`Résultats pour « … »` / `N épisodes`), liste des résultats, section *Notions liées* (puces cliquables pré-remplissant la recherche).
+- **Corps** : champ pilule `48dp` (`search`, champ texte autofocus optionnel, bouton `close` `48×48dp` pour effacer), bandeau compteur (`Résultats pour « … »` et nombre de résultats chargés), liste des résultats, section *Notions liées* (puces cliquables pré-remplissant la recherche).
 - **États** : initial (suggestions/notions liées), résultats trouvés, ou SCR-11 (*Aucune réflexion trouvée* + *Explorer les thèmes*).
 
 ## SCR-06 — Détails de l'épisode (`noema_d_tails_de_l_pisode`)

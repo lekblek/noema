@@ -128,11 +128,14 @@ class AudioProcessor:
         except OSError as error:
             raise PublisherError(f"Impossible de lancer {binary.stem}.", 4) from error
 
+    def _version(self, binary: Path) -> str:
+        lines = self._run(binary, ["-version"]).stdout.splitlines()
+        if not lines or not lines[0].strip():
+            raise PublisherError(f"Version de {binary.stem} introuvable.", 4)
+        return lines[0]
+
     def versions(self) -> tuple[str, str]:
-        return (
-            self._run(self.ffmpeg, ["-version"]).stdout.splitlines()[0],
-            self._run(self.ffprobe, ["-version"]).stdout.splitlines()[0],
-        )
+        return self._version(self.ffmpeg), self._version(self.ffprobe)
 
     @staticmethod
     def _input_options(path: Path) -> list[str]:

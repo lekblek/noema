@@ -6,6 +6,7 @@ from PIL import Image, ImageOps
 from publisher.errors import PublisherError
 
 FORMATS = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".webp": "WEBP"}
+PIL_FORMATS = tuple(dict.fromkeys(FORMATS.values()))
 MIN_DIMENSION = 600
 MAX_PIXELS = 25_000_000
 OUTPUT_SIZE = (800, 800)
@@ -14,9 +15,9 @@ OUTPUT_SIZE = (800, 800)
 def open_verified(source: Path) -> Image.Image:
     result: Image.Image | None = None
     try:
-        with warnings.catch_warnings():
+        with warnings.catch_warnings(), source.open("rb") as stream:
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(source, formats=list(FORMATS.values())) as probe:
+            with Image.open(stream, formats=PIL_FORMATS) as probe:
                 if probe.format != FORMATS.get(source.suffix.lower()):
                     raise PublisherError("Le format réel de la couverture contredit son extension.")
                 if min(probe.size) < MIN_DIMENSION or probe.width * probe.height > MAX_PIXELS:
@@ -27,7 +28,9 @@ def open_verified(source: Path) -> Image.Image:
                 if getattr(probe, "n_frames", 1) != 1:
                     raise PublisherError("Les couvertures animées sont interdites.")
                 probe.verify()
-            with Image.open(source, formats=list(FORMATS.values())) as image:
+            # Reopen the decoder on the same handle so verification and loading see one file.
+            stream.seek(0)
+            with Image.open(stream, formats=PIL_FORMATS) as image:
                 result = ImageOps.exif_transpose(image)
                 result.load()
                 return result

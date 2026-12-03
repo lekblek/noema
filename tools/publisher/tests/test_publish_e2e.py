@@ -11,10 +11,12 @@ from app.main import create_app
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
+from publisher import demo
 from publisher.cli import main
 from publisher.config import PublisherSettings
 from publisher.demo import SEED
-from publisher.errors import PublisherError
+from publisher.demo import main as demo_main
+from publisher.errors import PublisherError, terminal_text
 from publisher.pipeline import Intent, Publisher
 from tests.conftest import make_source
 
@@ -186,6 +188,88 @@ def test_seed_idempotence_and_preservation_of_referenced_themes(
     snapshot = publisher.repository.read()
     assert [quote.id for quote in snapshot.quotes if quote.is_active] == ["citation-de-test"]
     assert snapshot.episodes[0].theme_id == "existence"
+
+
+def test_post_replace_error_is_reported_as_a_visible_publication(
+    publisher: Publisher,
+    source: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write = publisher.repository.write
+
+    def fail_after_replace(catalog: CatalogSnapshot) -> None:
+        write(catalog)
+        raise OSError("nettoyage après remplacement simulé")
+
+    monkeypatch.setattr(publisher.repository, "write", fail_after_replace)
+    report = publisher.publish(source)
+    assert publisher.repository.read().episodes == (report.episode,)
+    assert len(state(publisher.storage.root)) == 2
+    assert not list(publisher.journals.glob("*.json"))
+
+
+def test_seed_reports_visible_changes_after_a_post_replace_error(
+    publisher: Publisher,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    partial = tmp_path / "partial.yaml"
+    partial.write_text(
+        "themes: []\nquotes:\n  - id: citation-de-test\n    text: Une phrase.\n"
+        "    attribution: Noema\n",
+        encoding="utf-8",
+    )
+    write = publisher.repository.write
+
+    def fail_after_replace(catalog: CatalogSnapshot) -> None:
+        write(catalog)
+        raise OSError("nettoyage après remplacement simulé")
+
+    monkeypatch.setattr(publisher.repository, "write", fail_after_replace)
+    assert publisher.seed_themes(partial) == (4, 2, True)
+    assert publisher.seed_themes(partial) == (4, 2, False)
+
+
+def test_cli_does_not_repeat_rejected_editorial_values(
+    publisher: Publisher,
+    source: Path,
+) -> None:
+    metadata = source / "episode.json"
+    fields: dict[str, object] = json.loads(metadata.read_text(encoding="utf-8"))
+    fields["title"] = "Valeur éditoriale de test " * 100
+    metadata.write_text(json.dumps(fields, ensure_ascii=False), encoding="utf-8")
+    result = CliRunner().invoke(main, ["validate", str(source)], env=env_for(publisher.settings))
+    assert result.exit_code == 2
+    assert "title" in result.output and "Valeur éditoriale de test" not in result.output
+
+
+def test_demo_reports_bad_configuration_without_creating_output(tmp_path: Path) -> None:
+    output = tmp_path / "demo"
+    result = CliRunner().invoke(
+        demo_main,
+        ["--output", str(output)],
+        env={"PUBLISHER_MEDIA_TIMEOUT_SECONDS": "valeur-confidentielle-de-test"},
+    )
+    assert result.exit_code == 1
+    assert "publisher_media_timeout_seconds" in result.output
+    assert "valeur-confidentielle-de-test" not in result.output
+    assert not output.exists()
+
+
+def test_demo_requires_local_seed_before_creating_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(demo, "SEED", tmp_path / "unavailable")
+    output = tmp_path / "demo"
+    result = CliRunner().invoke(demo_main, ["--output", str(output)])
+    assert result.exit_code == 1
+    assert "Sources de démonstration introuvables" in result.output
+    assert not output.exists()
+
+
+def test_terminal_filters_control_characters_and_preserves_french_text() -> None:
+    assert terminal_text("Épisode\rprovisoire\u0001") == "Épisode provisoire�"
+    assert terminal_text("ligne 1\nligne 2", multiline=True) == "ligne 1\nligne 2"
 
 
 def test_conflicting_featured_episode_rejected(

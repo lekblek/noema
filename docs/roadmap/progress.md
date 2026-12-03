@@ -1,6 +1,6 @@
 # Suivi de progression (Progress)
 
-*Dernière mise à jour le 2026-12-03 après validation de la phase 02.*
+*Dernière mise à jour le 2026-12-03 après validation de la phase 02.5.*
 
 ## Synthèse par phase
 
@@ -9,7 +9,8 @@
 | **Phase 00 — Initialisation & Architecture** | Terminée | 100 % | Livrables relus lors de la reprise Codex et versions du poste Windows contrôlées |
 | **Phase 01 — Backend FastAPI Local** | Terminée | 100 % | P01-T01 à P01-T06 vérifiées sur Windows |
 | **Phase 02 — Outil CLI Publication Privée** | Terminée | 100 % | P02-T01 à P02-T05 vérifiées sur Windows |
-| **Phase 03 — Socle Flutter & Design System** | À faire | 0 % | Peut démarrer après Phase 00 (alignée avec Phase 01) |
+| **Phase 02.5 — Audit et consolidation** | Terminée | 100 % | P025-T01 à P025-T05 validées. [Verdict et conditions Flutter](../audits/phase-02.5/final-report.md) |
+| **Phase 03 — Socle Flutter & Design System** | À faire | 0 % | Dépend de la passation P025-T05 |
 | **Phase 04 — Écrans Éditoriaux & Cache** | À faire | 0 % | Dépend de Phases 01 & 03 |
 | **Phase 05 — Lecteur Audio & Reprise Locale** | À faire | 0 % | Dépend de Phase 04 |
 | **Phase 06 — Qualité, Accessibilité & Tests E2E** | À faire | 0 % | Dépend de Phase 05 |
@@ -70,3 +71,17 @@ couverture. L’audio a répondu `206` avec `Content-Range: bytes 0-1023/194566`
 `404` pour un épisode simulé puis `200` après sa publication effective.
 [Guide éditeur](../../tools/publisher/README.md) ·
 [Garanties et limites de récupération](../architecture/audio-publication.md).
+
+## Preuves de validation de la phase 02.5
+
+Les cinq tâches de consolidation ont été vérifiées. Les suites finales
+ont 107 tests backend et 70 tests publisher réussis par environnement
+sur Windows Python 3.12, 3.13 et 3.14, et Ubuntu 24.04 sous WSL avec
+Python 3.12. Le contrat OpenAPI a été régénéré et comparé, une recette
+Uvicorn a vérifié la publication, le cache et le streaming, et une copie du
+catalogue de démonstration a été restaurée. Les mesures établissent
+le coût du catalogue JSON à trois tailles et les seuils à surveiller.
+
+[Preuves détaillées](../audits/phase-02.5/validation-evidence.md) ·
+[Benchmark](../audits/phase-02.5/performance-review.md) ·
+[Passation Flutter](../development/phase-03-handoff.md).

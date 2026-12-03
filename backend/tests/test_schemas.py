@@ -28,6 +28,8 @@ from tests.demo_data import demo_catalog
         ("audio_key", "audio/episode/v1/episode.html"),
         ("audio_mime_type", "audio/mpeg"),
         ("published_at", "2026-11-19T08:00:00"),
+        ("published_at", "0001-01-01T00:00:00+01:00"),
+        ("published_at", "9999-12-31T23:59:59-01:00"),
         ("published_at", 1000),
         ("cover_alt", "  "),
         ("concepts", [""]),

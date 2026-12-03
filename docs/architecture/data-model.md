@@ -1,6 +1,6 @@
 # Modèle de données (Data Model)
 
-## 1. Firestore (Production) & Catalogue JSON (Local)
+## 1. Catalogue JSON local et projection Firestore cible
 
 ### Collection `noema_themes` (`themes[]` en JSON)
 | Champ | Type | Contrainte |
@@ -14,9 +14,9 @@
 ### Collection `noema_episodes` (`episodes[]` en JSON)
 | Champ | Type | Contrainte |
 | :--- | :--- | :--- |
-| `id` | `string` | UUID ou slug canonique |
+| `id` | `string` | Identifiant au format slug. Le publisher local utilise le slug de l’épisode. |
 | `slug` | `string` | Index unique |
-| `number` | `int` | Numéro séquentiel (`>= 1`) |
+| `number` | `int` | Numéro éditorial entier positif |
 | `title` | `string` | Titre éditorial |
 | `summary` | `string` | Résumé court (1–2 phrases) |
 | `argument` | `string` | Argument philosophique complet |
@@ -24,7 +24,7 @@
 | `theme_id` | `string` | Référence vers `themes.id` |
 | `concepts` | `array<string>` | Notions philosophiques indexées |
 | `questions` | `array<string>` | Questions abordées |
-| `duration_seconds` | `int` | Durée exacte issue de `ffprobe` |
+| `duration_seconds` | `int` | Durée issue de `ffprobe`, arrondie à la seconde |
 | `audio_key` | `string` | Clé objet (ex. `audio/ep-17/episode.m4a`) |
 | `cover_key` | `string` | Clé objet (ex. `covers/ep-17/cover.webp`) |
 | `cover_alt` | `string` | Description alternative accessibilité |
@@ -46,7 +46,7 @@ alternatif est renseigné et la date contient un fuseau horaire. Elle est
 normalisée en UTC. L’instantané accepte au maximum un épisode publié mis en
 avant et une citation active.
 
-## 2. Base locale mobile (Drift / SQLite + SharedPreferences)
+## 2. Base locale mobile prévue (Drift / SQLite + SharedPreferences)
 
 ### Table SQLite `cached_episodes`
 Stocke la dernière projection JSON des épisodes et thèmes (`payload_json`, `cached_at`) pour permettre le fonctionnement hors-ligne du catalogue déjà consulté.

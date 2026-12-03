@@ -1,0 +1,26 @@
+# Registre des constats
+
+Les priorités s’appliquent au périmètre décrit dans le [plan](audit-plan.md).
+Le [registre des risques](risk-register.md) porte les conditions d’exploitation
+et les limites conservées.
+
+| ID | Priorité, catégorie | Preuve, cause et impact | Décision et vérification | Statut |
+|---|---|---|---|---|
+| API-01 | P1, packaging | La roue de référence excluait Swagger. `app/core/docs.py` résolvait un dossier voisin de `app`, absent d’une installation hors checkout. Le démarrage local échouait avec la roue. | Déplacer les actifs et notices byte pour byte dans le package et vérifier les réponses `/docs`, `/openapi.json`, JS et CSS depuis la roue isolée. | Corrigé |
+| API-02 | P2, HTTP média | `app/media/router.py` exposait un ETag sans traiter la revalidation. `HEAD` recevait le comportement Range et une unité inconnue était rejetée. Le client pouvait avoir des codes inattendus ou retransférer. | Traiter la revalidation après le contrôle de visibilité, ignorer Range sur HEAD et ignorer les unités inconnues. Décrire le contrat dans OpenAPI. Tests média et HTTP réel. | Corrigé |
+| API-03 | P2, quota | Sous un montage ASGI, le quota regardait le chemin avec préfixe. Un budget de un renvoyait deux `200` au lieu de `200` puis `429`. | Appliquer le quota au chemin relatif du routeur dans `app/core/security.py`. Test sur un montage ASGI. | Corrigé |
+| API-04 | P2, domaine | `EpisodeEditorial` normalisait une date avec fuseau via `astimezone`. Aux bornes, un dépassement UTC pouvait sortir de la validation structurée et produire une erreur serveur. | Transformer le dépassement en erreur de modèle. Test de date hors plage. | Corrigé |
+| PUB-01 | P1, ingestion | `validate` lisait les originaux après leur contrôle initial de taille. La lecture image pouvait ouvrir deux générations et le fichier audio pouvait évoluer entre les opérations. | Copies privées bornées pour les chemins média et lecture de métadonnées sur le descripteur vérifié. Régressions de croissance, liens et isolation de la source. | Corrigé |
+| PUB-02 | P1, reprise | Une erreur remontée par `repository.write` après remplacement visible pouvait annoncer un rollback, avec un épisode pourtant publié. | Relire sous verrou et confirmer l’état attendu. Les tests distinguent avant/après remplacement, pour publication et référentiel. | Corrigé |
+| PUB-03 | P2, diagnostic | Les erreurs de validation et de processus pouvaient afficher trop de contenu brut, y compris des contrôles terminal. `noema-demo` hors checkout ne pouvait pas trouver ses fixtures. | Assainir les diagnostics CLI et signaler l’absence des fixtures avant de produire des fichiers. Tests de sortie et roue isolée. | Corrigé |
+| PUB-04 | P2, outillage source | Décoder avec des installations système anciennes conserve le risque des avis natifs, distinct de `uv audit`. | Exécuter la recette Windows avec FFmpeg/FFprobe portables 8.1.4 dont l’archive est vérifiée. Documenter la mise à jour nécessaire avant l’usage de sources non fiables sur le poste. | Mitigé, R025-01 |
+| PERF-01 | P2, coût de lecture | La référence relisait et revalidait tout le JSON pour une recherche, un `304` ou un Range. À 10 000 entrées, le P95 de la liste dépassait 150 ms en boucle locale. | Cache mono-instantané lié au descripteur ouvert, test de remplacement à mêmes taille/date, test de corruption/suppression et benchmarks avant/après. | Corrigé |
+| DOC-01 | P1, exploitation | Le guide de sauvegarde mentionnait un export inexistant et ne menait pas à une reprise locale vérifiable. | Restaurer une copie catalogue + médias vers de nouveaux chemins. Rejouer la procédure sur les cinq épisodes et vérifier santé, liste, audio et couverture. | Corrigé |
+| DOC-02 | P2, produit/API | Référentiel initial divergent sur le tri, le champ de recherche par thème, les sondes et le remplacement éditorial. | Aligner les références FR, expliquer l’évolution éditoriale différée et conserver la compatibilité HTTP. | Corrigé |
+| DOC-03 | P2, architecture | Quelques diagrammes mélangeaient cible cloud, accès disque et flux actuel de publication. | Séparer local/cible et expliquer le cycle éditorial effectivement livré. | Corrigé |
+| DOC-04 | P2, design | Les exports dépendent d’images AIDA sans preuve de licence, de composants externes manquants et d’une couleur insuffisante en contraste texte clair. | Fournir inventaire, mesures et alternatives. Vérifier les actifs définitifs et les tests natifs en P03. | Mitigé, R025-05 |
+| DOC-05 | P2, onboarding | Les guides locaux mêlaient commandes futures et outils d’audit indisponibles. La navigation entre références n’était pas explicite. | Index, commandes `uv` vérifiées, référence d’environnement et dossier de passation. Vérification de liens et d’exemples. | Corrigé |
+| OPS-01 | P3 local, P1 avant exposition | Quota en mémoire par processus, stockage et limites réseau locales. Plusieurs instances d’une API exposée nécessiteront des contrôles d’exploitation distincts. | Conserver une architecture locale simple. Rendre la protection distribuée et les droits séparés vérifiables dans P07. | Reporté, R025-07 |
+
+Les preuves exécutées et les limites sont regroupées dans
+[validation-evidence.md](validation-evidence.md).

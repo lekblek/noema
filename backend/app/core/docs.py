@@ -6,7 +6,7 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import HTMLResponse
 from starlette.staticfiles import StaticFiles
 
-SWAGGER_UI = Path(__file__).resolve().parents[2] / "vendor" / "swagger-ui"
+SWAGGER_UI = Path(__file__).resolve().parents[1] / "vendor" / "swagger-ui"
 ASSET_PATH = "/_docs/assets"
 
 

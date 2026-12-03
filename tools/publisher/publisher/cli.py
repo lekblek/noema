@@ -7,12 +7,12 @@ from app.core.exceptions import NoemaError
 from pydantic import ValidationError
 
 from publisher.config import PublisherSettings
-from publisher.errors import PublisherError
+from publisher.errors import PublisherError, terminal_text, validation_message
 from publisher.pipeline import Publisher
 
 
 def fail(error: PublisherError) -> Never:
-    click.echo(f"Erreur — {error}", err=True)
+    click.echo(f"Erreur — {terminal_text(str(error), multiline=True)}", err=True)
     raise click.exceptions.Exit(error.exit_code)
 
 
@@ -24,11 +24,7 @@ def run_command(operation: Callable[[Publisher], None]) -> None:
     except NoemaError as error:
         fail(PublisherError(error.message, 3))
     except ValidationError as error:
-        details = "\n".join(
-            f"{'.'.join(map(str, item['loc']))} : {item['msg']}"
-            for item in error.errors(include_input=False, include_context=False, include_url=False)
-        )
-        fail(PublisherError(details))
+        fail(PublisherError(validation_message(error)))
     except (OSError, ValueError, RuntimeError) as error:
         fail(PublisherError(f"Opération locale impossible. {error}", 5))
 
@@ -47,10 +43,11 @@ def validate(dossier: Path) -> None:
         report = publisher.validate(dossier)
         stream = report.audio.probe.streams[0]
         width, height = report.cover_size
-        click.echo(f"Épisode valide — {report.source.editorial.title}")
-        click.echo(f"Thème — {report.theme.name}")
+        click.echo(f"Épisode valide — {terminal_text(report.source.editorial.title)}")
+        click.echo(f"Thème — {terminal_text(report.theme.name)}")
         click.echo(
-            f"Audio — {report.audio.probe.format.format_name}, {stream.codec_name}, "
+            f"Audio — {terminal_text(report.audio.probe.format.format_name)}, "
+            f"{terminal_text(stream.codec_name)}, "
             f"{report.audio.probe.format.duration:.2f} s, {stream.sample_rate} Hz, "
             f"{stream.channels} canal(aux), {report.audio.probe.format.size} octets"
         )
@@ -69,7 +66,8 @@ def publish(dossier: Path, dry_run: bool) -> None:
         report = publisher.publish(dossier, dry_run=dry_run)
         episode = report.episode
         click.echo("Simulation réussie" if report.dry_run else "Publication réussie")
-        click.echo(f"{episode.id} — {episode.title} ({report.theme.name})")
+        title, theme = terminal_text(episode.title), terminal_text(report.theme.name)
+        click.echo(f"{episode.id} — {title} ({theme})")
         bitrate = f"{report.bitrate / 1000:.1f} kb/s" if report.bitrate else "débit non fourni"
         click.echo(
             f"Audio — {report.duration:.2f} s, M4A AAC-LC, {bitrate}, "

@@ -581,6 +581,27 @@
             }
           },
           {
+            "description": "ETags déjà en cache",
+            "in": "header",
+            "name": "If-None-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ETags déjà en cache",
+              "title": "If-None-Match"
+            }
+          },
+          {
             "in": "header",
             "name": "Range",
             "required": false,
@@ -594,6 +615,14 @@
                 }
               ],
               "title": "Range"
+            }
+          },
+          {
+            "description": "ETag fort ou date de dernière modification du média en cache",
+            "in": "header",
+            "name": "If-Range",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -649,6 +678,11 @@
                 }
               },
               "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Last-Modified": {
                 "schema": {
                   "type": "string"
                 }
@@ -715,6 +749,36 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Last-Modified": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Média inchangé",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Last-Modified": {
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -748,6 +812,11 @@
             },
             "description": "Plage indisponible",
             "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string"
+                }
+              },
               "Content-Range": {
                 "schema": {
                   "type": "string"
@@ -765,6 +834,16 @@
             },
             "description": "Validation Error"
           },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Erreur interne"
+          },
           "503": {
             "content": {
               "application/json": {
@@ -777,6 +856,121 @@
           }
         },
         "summary": "Stream",
+        "tags": [
+          "médias locaux"
+        ]
+      },
+      "head": {
+        "operationId": "metadata_media__path__head",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "title": "Path",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ETags déjà en cache",
+            "in": "header",
+            "name": "If-None-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ETags déjà en cache",
+              "title": "If-None-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Métadonnées du média",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Last-Modified": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Média inchangé",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Last-Modified": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Média introuvable"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "description": "Erreur interne"
+          },
+          "503": {
+            "description": "Catalogue indisponible"
+          }
+        },
+        "summary": "Metadata",
         "tags": [
           "médias locaux"
         ]
@@ -821,7 +1015,7 @@
             }
           },
           {
-            "description": "ETag du catalogue déjà en cache",
+            "description": "ETags déjà en cache",
             "in": "header",
             "name": "If-None-Match",
             "required": false,
@@ -837,7 +1031,7 @@
                   "type": "null"
                 }
               ],
-              "description": "ETag du catalogue déjà en cache",
+              "description": "ETags déjà en cache",
               "title": "If-None-Match"
             }
           }
@@ -908,7 +1102,15 @@
                 }
               }
             },
-            "description": "Quota local atteint"
+            "description": "Quota local atteint",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
           },
           "500": {
             "content": {
@@ -950,7 +1152,7 @@
             }
           },
           {
-            "description": "ETag du catalogue déjà en cache",
+            "description": "ETags déjà en cache",
             "in": "header",
             "name": "If-None-Match",
             "required": false,
@@ -966,7 +1168,7 @@
                   "type": "null"
                 }
               ],
-              "description": "ETag du catalogue déjà en cache",
+              "description": "ETags déjà en cache",
               "title": "If-None-Match"
             }
           }
@@ -1047,7 +1249,15 @@
                 }
               }
             },
-            "description": "Quota local atteint"
+            "description": "Quota local atteint",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
           },
           "500": {
             "content": {
@@ -1081,7 +1291,7 @@
         "operationId": "sanctuary_v1_sanctuary_get",
         "parameters": [
           {
-            "description": "ETag du catalogue déjà en cache",
+            "description": "ETags déjà en cache",
             "in": "header",
             "name": "If-None-Match",
             "required": false,
@@ -1097,7 +1307,7 @@
                   "type": "null"
                 }
               ],
-              "description": "ETag du catalogue déjà en cache",
+              "description": "ETags déjà en cache",
               "title": "If-None-Match"
             }
           }
@@ -1168,7 +1378,15 @@
                 }
               }
             },
-            "description": "Quota local atteint"
+            "description": "Quota local atteint",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
           },
           "500": {
             "content": {
@@ -1222,7 +1440,7 @@
             }
           },
           {
-            "description": "ETag du catalogue déjà en cache",
+            "description": "ETags déjà en cache",
             "in": "header",
             "name": "If-None-Match",
             "required": false,
@@ -1238,7 +1456,7 @@
                   "type": "null"
                 }
               ],
-              "description": "ETag du catalogue déjà en cache",
+              "description": "ETags déjà en cache",
               "title": "If-None-Match"
             }
           }
@@ -1309,7 +1527,15 @@
                 }
               }
             },
-            "description": "Quota local atteint"
+            "description": "Quota local atteint",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
           },
           "500": {
             "content": {
@@ -1343,7 +1569,7 @@
         "operationId": "themes_v1_themes_get",
         "parameters": [
           {
-            "description": "ETag du catalogue déjà en cache",
+            "description": "ETags déjà en cache",
             "in": "header",
             "name": "If-None-Match",
             "required": false,
@@ -1359,7 +1585,7 @@
                   "type": "null"
                 }
               ],
-              "description": "ETag du catalogue déjà en cache",
+              "description": "ETags déjà en cache",
               "title": "If-None-Match"
             }
           }
@@ -1430,7 +1656,15 @@
                 }
               }
             },
-            "description": "Quota local atteint"
+            "description": "Quota local atteint",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
           },
           "500": {
             "content": {

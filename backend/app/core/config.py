@@ -5,7 +5,15 @@ from urllib.parse import urlsplit
 from pydantic import AnyHttpUrl, Field, TypeAdapter, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+
+def _configuration_root() -> Path:
+    checkout = Path(__file__).resolve().parents[3]
+    if (checkout / "backend" / "pyproject.toml").is_file():
+        return checkout
+    return Path.cwd()
+
+
+REPO_ROOT = _configuration_root()
 HTTP_URL = TypeAdapter(AnyHttpUrl)
 
 

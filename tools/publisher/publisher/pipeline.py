@@ -96,9 +96,25 @@ class Publisher:
     def validate(self, folder: Path) -> ValidationReport:
         source = validate_source(folder, self.settings)
         theme = self._preflight(source, self._intent(source.editorial))
-        dimensions = validate_cover(source.cover)
-        audio = AudioProcessor(self.settings).inspect(source.audio)
+        with TemporaryDirectory(prefix="noema-validation-") as directory:
+            audio_input, cover_input = self._snapshot_inputs(source, Path(directory))
+            dimensions = validate_cover(cover_input)
+            audio = AudioProcessor(self.settings).inspect(audio_input)
         return ValidationReport(source, theme, audio, dimensions)
+
+    def _snapshot_inputs(self, source: EpisodeSource, workspace: Path) -> tuple[Path, Path]:
+        return (
+            snapshot_file(
+                source.audio,
+                workspace / f"source{source.audio.suffix}",
+                self.settings.publisher_max_audio_mb * MIB,
+            ),
+            snapshot_file(
+                source.cover,
+                workspace / f"source{source.cover.suffix}",
+                self.settings.publisher_max_cover_mb * MIB,
+            ),
+        )
 
     def _intent(self, editorial: EpisodeInput) -> Intent:
         return Intent(token=uuid4().hex, slug=editorial.slug, media_root=str(self.storage.root))
@@ -193,16 +209,20 @@ class Publisher:
                 self.repository.write(updated)
             except Exception as error:
                 try:
-                    self._reconcile(journal, intent, self.repository.read())
+                    current = self.repository.read()
+                    visible = episode in current.episodes
+                    if not visible:
+                        self._reconcile(journal, intent, current)
                 except Exception as rollback_error:
                     raise PublisherError(
                         "Publication interrompue. Le journal a été conservé pour la reprise.",
                         5,
                     ) from rollback_error
-                raise PublisherError(
-                    "Écriture interrompue. Le catalogue et les médias ont été réconciliés.",
-                    5,
-                ) from error
+                if not visible:
+                    raise PublisherError(
+                        "Écriture interrompue. Le catalogue et les médias ont été réconciliés.",
+                        5,
+                    ) from error
             # The commit is visible. A retained journal is safe to reconcile next time.
             with suppress(OSError):
                 journal.unlink(missing_ok=True)
@@ -217,16 +237,7 @@ class Publisher:
         processor = AudioProcessor(self.settings)
         with TemporaryDirectory(prefix="noema-publication-") as directory:
             workspace = Path(directory)
-            audio_input = snapshot_file(
-                source.audio,
-                workspace / f"source{source.audio.suffix}",
-                self.settings.publisher_max_audio_mb * MIB,
-            )
-            cover_input = snapshot_file(
-                source.cover,
-                workspace / f"source{source.cover.suffix}",
-                self.settings.publisher_max_cover_mb * MIB,
-            )
+            audio_input, cover_input = self._snapshot_inputs(source, workspace)
             cover = workspace / "cover.webp"
             cover_bytes = process_cover(cover_input, cover)
             audio = processor.process(
@@ -290,5 +301,9 @@ class Publisher:
             )
             changed = updated != previous
             if changed:
-                self.repository.write(updated)
+                try:
+                    self.repository.write(updated)
+                except OSError:
+                    if self.repository.read() != updated:
+                        raise
         return len(updated.themes), len(updated.quotes), changed

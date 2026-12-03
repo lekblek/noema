@@ -138,12 +138,41 @@ Consulter les [preuves de vérification de la phase 02](progress.md#preuves-de-v
 
 ---
 
+## Phase 02.5 — Audit et consolidation des fondations
+
+- [x] **P025-T01 — Revoir le périmètre, les ADR et Stitch**
+  - **Dépendances** : `P00-T01` à `P00-T05`.
+  - **Acceptation** : décisions, références, limites et travail mobile cible identifiés.
+  - **Preuve** : revues documentaire et architecturale et inventaire.
+
+- [x] **P025-T02 — Consolider Backend et contrat HTTP**
+  - **Dépendances** : `P01-T01` à `P01-T06`.
+  - **Acceptation** : catalogue et médias cohérents, installation hors checkout et contrat versionné vérifiés.
+  - **Preuve** : tests API, tests catalogue, contrôle de la roue et recette locale.
+
+- [x] **P025-T03 — Consolider le publisher et sa reprise**
+  - **Dépendances** : `P02-T01` à `P02-T05`.
+  - **Acceptation** : entrées isolées, résultat transactionnel vérifiable et commandes éditoriales reproductibles.
+  - **Preuve** : tests CLI, médias, rollback, reprise et concurrence.
+
+- [x] **P025-T04 — Vérifier sécurité, portabilité et performance**
+  - **Dépendances** : `P025-T02`, `P025-T03`.
+  - **Acceptation** : contrôles et benchmarks exécutés, limites et risques résiduels explicités.
+  - **Preuve** : audits, résultats de couverture, recettes Windows/Linux et mesures synthétiques.
+
+- [x] **P025-T05 — Finaliser la documentation et transmettre la phase 03**
+  - **Dépendances** : `P025-T01` à `P025-T04`.
+  - **Acceptation** : registre tracé, procédure de reprise vérifiée, contrat et actifs de référence identifiés.
+  - **Preuve** : [rapport d’audit](../audits/phase-02.5/final-report.md) et [passation Flutter](../development/phase-03-handoff.md).
+
+---
+
 ## Phase 03 — Socle Mobile Flutter & Design System
 
 ### Sous-phase 03.1 — Initialisation Flutter et ressources
 - [ ] **P03-T01 — Initialiser le projet Flutter dans `mobile/`**
   - **Objectif** : Créer le squelette Flutter (`flutter create`), configurer `pubspec.yaml` (Riverpod, GoRouter, Dio, Freezed, `cached_network_image`, `material_symbols_icons`, `share_plus`, `package_info_plus`, `shared_preferences`, `drift`), `analysis_options.yaml` strict et l'arborescence feature-first.
-  - **Dépendances** : `P00-T05`.
+  - **Dépendances** : `P00-T05`, `P025-T05`.
   - **Fichiers concernés** : `mobile/pubspec.yaml`, `mobile/pubspec.lock`, `mobile/analysis_options.yaml`, `mobile/lib/**`.
   - **Critères d'acceptation** : `flutter analyze` et `flutter test` passent à zéro erreur sur le squelette.
   - **Vérifications nécessaires** : `flutter analyze`, `flutter test`.
@@ -152,7 +181,7 @@ Consulter les [preuves de vérification de la phase 02](progress.md#preuves-de-v
   - **Objectif** : Ajouter les fichiers `.ttf` locaux (`Playfair`, `Poppins`, `Source Code Pro` sous licence SIL OFL 1.1) et l'asset de couverture fallback dans `mobile/assets/` et `pubspec.yaml`.
   - **Dépendances** : `P03-T01`.
   - **Fichiers concernés** : `mobile/assets/fonts/*`, `mobile/assets/images/*`, `mobile/pubspec.yaml`.
-  - **Critères d'acceptation** : Polices rendues hors-ligne dans les tests widget/golden.
+  - **Critères d'acceptation** : Polices rendues hors-ligne dans les tests widget/golden. Les actifs locaux sont accompagnés de leurs licences et de leur provenance. Les substitutions cartographiées dans la passation couvrent les actifs distants.
   - **Vérifications nécessaires** : Test widget vérifiant la famille de police chargée.
 
 ### Sous-phase 03.2 — Thème Material 3 et composants partagés
@@ -179,7 +208,7 @@ Consulter les [preuves de vérification de la phase 02](progress.md#preuves-de-v
   - **Objectif** : Créer les DTOs (`EpisodeDto`, `ThemeDto`, `SanctuaryDto`, `SearchResultDto`), client Dio avec `EnvConfig`, timeouts et mapping d'erreurs.
   - **Dépendances** : `P03-T01`, `P01-T06`.
   - **Fichiers concernés** : `mobile/lib/core/config/env_config.dart`, `mobile/lib/core/network/*.dart`, `mobile/lib/core/errors/app_failure.dart`, `mobile/test/core/network/*.dart`.
-  - **Critères d'acceptation** : Sérialisation alignée sur OpenAPI ; gestion propre timeouts, 404, 5xx et perte réseau.
+  - **Critères d'acceptation** : Sérialisation et pagination alignées sur OpenAPI, revalidation `304` sans corps, gestion de `422`, `429`, `5xx`, délais et perte réseau.
   - **Vérifications nécessaires** : `dart run build_runner build --delete-conflicting-outputs`, `flutter test test/core/network/`.
 
 - [ ] **P04-T02 — Implémenter la persistance locale Drift (`cached_episodes`, `playback_progress`) et `SettingsRepository`**
@@ -301,7 +330,7 @@ Consulter les [preuves de vérification de la phase 02](progress.md#preuves-de-v
   - **Objectif** : Créer projet/buckets GCS, Firestore, Artifact Registry, Secret Manager, comptes de service moindre privilège, budget alerts, projet Firebase Crashlytics & App Distribution, puis déployer Cloud Run staging.
   - **Dépendances** : `P07-T02`, `P07-T03`, accord explicite utilisateur.
   - **Fichiers concernés** : `infra/gcp/*`, `docs/deployment/google-cloud.md`.
-  - **Critères d'acceptation** : API staging répond en HTTPS, médias servis directement depuis GCS avec `Range`, Crashlytics reçoit un événement test.
+  - **Critères d'acceptation** : API staging en HTTPS avec limites d’abus vérifiées, droits de publication distincts et exercice de restauration réussi. Médias servis directement depuis GCS avec `Range`, événement de test reçu par Crashlytics.
   - **Vérifications nécessaires** : Sondes HTTP staging + vérification Cloud Logging.
 
 ---

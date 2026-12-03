@@ -8,12 +8,13 @@ from typing import Self
 import yaml
 from app.catalog.domain import CatalogSnapshot, EpisodeEditorial, Theme
 from pydantic import ValidationError, model_validator
+from yaml.error import MarkedYAMLError
 from yaml.events import AliasEvent
 from yaml.nodes import Node, ScalarNode
 
 from publisher.config import PublisherSettings
-from publisher.errors import PublisherError
-from publisher.paths import plain_path
+from publisher.errors import PublisherError, validation_message
+from publisher.paths import plain_path, verified_source
 
 AUDIO_EXTENSIONS = frozenset({".wav", ".flac", ".mp3", ".m4a", ".aac"})
 COVER_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png", ".webp"})
@@ -32,7 +33,7 @@ class MetadataLoader(yaml.SafeLoader):
                 or key.tag != "tag:yaml.org,2002:str"
                 or key.value in keys
             ):
-                raise ValueError("Les clés YAML doivent être textuelles et uniques.")
+                raise PublisherError("Les clés YAML doivent être textuelles et uniques.")
             keys.add(key.value)
         return super().construct_mapping(node, deep=deep)
 
@@ -40,7 +41,7 @@ class MetadataLoader(yaml.SafeLoader):
 def unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     values = dict(pairs)
     if len(values) != len(pairs):
-        raise ValueError("Les clés JSON doivent être uniques.")
+        raise PublisherError("Les clés JSON doivent être uniques.")
     return values
 
 
@@ -51,9 +52,8 @@ def encode_date(value: object) -> str:
 
 
 def load_document(path: Path) -> str:
-    path = plain_path(path)
     try:
-        with path.open("rb") as stream:
+        with verified_source(path) as stream:
             data = stream.read(METADATA_LIMIT + 1)
         if len(data) > METADATA_LIMIT:
             raise PublisherError(f"Métadonnées trop volumineuses : {path.name}")
@@ -63,7 +63,7 @@ def load_document(path: Path) -> str:
                 isinstance(event, AliasEvent)
                 for event in yaml.parse(content, Loader=yaml.SafeLoader)
             ):
-                raise ValueError("Les alias YAML sont interdits.")
+                raise PublisherError("Les alias YAML sont interdits.")
             loader = MetadataLoader(content)
             try:
                 document: object = loader.get_single_data()
@@ -74,8 +74,14 @@ def load_document(path: Path) -> str:
         else:
             raise PublisherError("Utiliser un document YAML ou JSON.")
         return json.dumps(document, ensure_ascii=False, allow_nan=False, default=encode_date)
+    except json.JSONDecodeError as error:
+        raise PublisherError(f"JSON invalide dans {path.name}, ligne {error.lineno}.") from error
+    except MarkedYAMLError as error:
+        mark = error.problem_mark
+        position = f", ligne {mark.line + 1}" if mark is not None else ""
+        raise PublisherError(f"YAML invalide dans {path.name}{position}.") from error
     except (OSError, ValueError, TypeError, RecursionError, yaml.YAMLError) as error:
-        raise PublisherError(f"Document illisible ou ambigu : {path.name}. {error}") from error
+        raise PublisherError(f"Document illisible ou ambigu : {path.name}.") from error
 
 
 class EpisodeInput(EpisodeEditorial):
@@ -123,7 +129,7 @@ def validate_source(folder: Path, settings: PublisherSettings) -> EpisodeSource:
     try:
         editorial = EpisodeInput.model_validate_json(load_document(metadata))
     except ValidationError as error:
-        raise PublisherError(str(error)) from error
+        raise PublisherError(validation_message(error)) from error
     return EpisodeSource(
         editorial=editorial,
         audio=limited_file(

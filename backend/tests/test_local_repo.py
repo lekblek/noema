@@ -1,3 +1,4 @@
+import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
@@ -45,6 +46,38 @@ def test_failed_write_preserves_snapshot(tmp_path: Path, monkeypatch: pytest.Mon
         repo.write(CatalogSnapshot())
     assert repo.read() == existing
     assert sorted(tmp_path.iterdir()) == [repo.path]
+
+
+def test_cache_observes_replacement_at_same_size_and_mtime(tmp_path: Path) -> None:
+    path = tmp_path / "catalog.json"
+    repo = LocalJsonCatalogRepository(path)
+    existing = demo_catalog()
+    repo.write(existing)
+    cached = repo.read()
+    assert repo.read() is cached
+
+    replacement = tmp_path / "replacement.json"
+    first = path.read_bytes()
+    second = first.replace(b'"ep-001"', b'"ep-999"')
+    assert first != second and len(first) == len(second)
+    replacement.write_bytes(second)
+    original = path.stat()
+    os.utime(replacement, ns=(original.st_atime_ns, original.st_mtime_ns))
+    replacement.replace(path)
+    assert repo.read() != cached
+    assert any(episode.id == "ep-999" for episode in repo.read().episodes)
+
+
+def test_cache_does_not_serve_old_catalog_after_removal_or_corruption(tmp_path: Path) -> None:
+    path = tmp_path / "catalog.json"
+    repo = LocalJsonCatalogRepository(path)
+    repo.write(demo_catalog())
+    assert repo.read().episodes
+    path.write_bytes(b"{")
+    with pytest.raises(CatalogUnavailable):
+        repo.read()
+    path.unlink()
+    assert repo.read() == CatalogSnapshot()
 
 
 def test_readers_see_complete_snapshots_during_writes(tmp_path: Path) -> None:

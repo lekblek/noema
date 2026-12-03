@@ -62,7 +62,12 @@ class EpisodeEditorial(DomainModel):
     @field_validator("published_at")
     @classmethod
     def in_utc(cls, value: datetime | None) -> datetime | None:
-        return value.astimezone(UTC) if value is not None else None
+        if value is None:
+            return None
+        try:
+            return value.astimezone(UTC)
+        except OverflowError as error:
+            raise ValueError("La date de publication doit être représentable en UTC.") from error
 
 
 class Episode(EpisodeEditorial):

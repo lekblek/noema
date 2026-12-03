@@ -4,9 +4,9 @@
 
 - **FR-01 — Écran Splash** : afficher l'emblème Noema et la signature pendant l'initialisation locale (restauration thème, préférences, cache et dernier état d'écoute), puis rediriger vers le Sanctuaire sans blocage excessif.
 - **FR-02 — Accueil éditorial (Sanctuaire)** : afficher la *Réflexion à la une*, la citation éditoriale du moment (*Cahiers de Noema*), et la liste des *Écoutes récentes* avec lien *Tout voir* vers le Catalogue.
-- **FR-03 — Catalogue des épisodes** : lister tous les épisodes publiés triés par date/numéro décroissant avec puces de filtrage par thème (`Tous`, puis chaque thème actif) et compteur dynamique.
+- **FR-03 — Catalogue des épisodes** : lister tous les épisodes publiés triés par date de publication décroissante puis par slug croissant à date égale avec puces de filtrage par thème (`Tous`, puis chaque thème actif) et compteur dynamique.
 - **FR-04 — Thèmes et catégories** : présenter les disciplines philosophiques avec leur titre, description courte et nombre d'épisodes ; appuyer sur un thème ouvre le Catalogue filtré sur ce thème.
-- **FR-05 — Recherche** : permettre la saisie d'une requête texte (filtrage API/local sur titre, résumé, intervenant, thème, notions) avec compteur de résultats, bouton d'effacement rapide, notions liées cliquables et état vide si aucun résultat.
+- **FR-05 — Recherche** : permettre la saisie d'une requête texte (recherche API sur titre, résumé, intervenant et notions) avec compteur de résultats, bouton d'effacement rapide, notions liées cliquables et état vide si aucun résultat.
 - **FR-06 — Détails d'un épisode** : afficher pochette, thème, numéro d'épisode, titre, durée, date de publication, bouton d'action principal (*Écouter l'épisode* ou *Reprendre à MM:SS*), *Argument philosophique*, intervenant, *Questions abordées* et bouton de partage.
 
 ## 2. Lecture audio et contrôles natifs
@@ -27,5 +27,5 @@
 
 ## 4. Backend et publication privée
 
-- **FR-17 — API REST publique versionnée** : exposer sous `/v1/` les endpoints de lecture du sanctuaire éditorial, des épisodes, des thèmes, de la recherche et des sondes de santé.
-- **FR-18 — Outil CLI de publication privée** : permettre de valider métadonnées et fichiers sources, inspecter/normaliser l'audio avec FFmpeg/FFprobe, optimiser les couvertures, téléverser vers le stockage objet et enregistrer/mettre à jour l'épisode dans le catalogue.
+- **FR-17 — API REST publique versionnée** : exposer sous `/v1/` les endpoints de lecture du sanctuaire éditorial, des épisodes, des thèmes, de la recherche. Les sondes de santé sont accessibles sous `/health/`.
+- **FR-18 — Outil CLI de publication privée** : permettre de valider métadonnées et fichiers sources, inspecter/normaliser l'audio avec FFmpeg/FFprobe, optimiser les couvertures, déposer les médias et ajouter un nouvel épisode au catalogue. Le remplacement éditorial d’un épisode existant reste une évolution à cadrer.

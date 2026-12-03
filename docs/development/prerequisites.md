@@ -18,3 +18,9 @@
 | **gcloud CLI** | Absent | À installer uniquement avant Phase 07 (Cloud) | Déploiement GCP |
 | **Firebase CLI** | Absent | À installer uniquement avant Phase 07 (Firebase) | App Distribution / Crashlytics |
 | **Xcode / macOS** | Non disponible sur Windows | Requis en CI macOS ou poste Mac | Builds iOS `.ipa` |
+
+## FFmpeg pour les médias réels
+
+Utiliser une distribution tenue à jour qui intègre les correctifs de sécurité du fournisseur. La phase 02.5 a validé sous Windows le build portable BtbN de FFmpeg et FFprobe `n8.1.4`, après contrôle SHA-256 de l’archive. Les mesures avec le FFmpeg `8.1` du PATH et le paquet Ubuntu `6.1.1` de WSL constituent des bases de comparaison sur fixtures.
+
+Configurer `FFMPEG_BIN` et `FFPROBE_BIN` avec les chemins absolus de l’installation corrigée choisie. Conserver les chemins propres au poste dans l’environnement local et vérifier chacun des exécutables avec `-version`. Sous Linux, prendre en compte les correctifs rétroportés documentés pour le paquet installé. [Téléchargements référencés par FFmpeg](https://ffmpeg.org/download.html#get-packages--executable-files) · [Version FFmpeg 8.1](https://ffmpeg.org/download.html#release_8.1) · [Avis de sécurité FFmpeg](https://www.ffmpeg.org/security.html) · [Correctifs du distributeur Ubuntu](https://ubuntu.com/security/notices/USN-8915-1).

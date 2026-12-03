@@ -41,7 +41,7 @@ Ce document consigne l'analyse exhaustive de `design/stitch/noema_design_system.
 | Tailwind CSS CDN | `https://cdn.tailwindcss.com` | Outil de prévisualisation web uniquement | Non utilisé (widgets natifs Flutter) |
 | Polices Google Fonts (`Playfair`, `Poppins`, `Source Code Pro`) | `fonts.googleapis.com` | Licences **SIL Open Font License 1.1** (libre, usage commercial autorisé) | **Télécharger et embarquer les `.ttf` dans `mobile/assets/fonts/`** pour fonctionnement hors-ligne garanti |
 | Icônes `Material Symbols Outlined` | `fonts.googleapis.com` | Licence **Apache 2.0** | Utiliser le package `material_symbols_icons` ou police embarquée / `Icons.*` |
-| 5 images de couverture d'épisodes | `https://lh3.googleusercontent.com/aida/...` | **BLOQUANT en production** : URLs CDN temporaires/signées générées par Stitch ; risque d'expiration, d'absence de SLA et de droits d'exploitation non maîtrisés | **Interdit en production**. Remplacé par des couvertures propriétaires hébergées sur le stockage objet du projet (local en dev / GCS en prod) + placeholder vectoriel local en fallback |
+| 5 URL de couverture distinctes, 21 occurrences | `https://lh3.googleusercontent.com/aida/...` | **BLOQUANT en production** : URLs CDN temporaires/signées générées par Stitch ; risque d'expiration, d'absence de SLA et de droits d'exploitation non maîtrisés | **Interdit en production**. Remplacé par des couvertures propriétaires hébergées sur le stockage objet du projet (local en dev / GCS en prod) + placeholder vectoriel local en fallback |
 
 ---
 
@@ -52,14 +52,14 @@ Ce document consigne l'analyse exhaustive de `design/stitch/noema_design_system.
 
 ---
 
-## 5. Problèmes d'accessibilité détectés (WCAG 2.2 AA)
+## 5. Écarts de contraste WCAG et de taille tactile Noema
 
 ### A. Contraste insuffisant en thème clair
 - Plusieurs écrans (`noema_catalogue`, `noema_d_tails_de_l_pisode`, `noema_lecteur_audio`, `noema_r_sultats_de_recherche`, `noema_param_tres`, `noema_propos`, `noema_splash`) appliquent `text-light-outline` (`#737873`) sur du texte `12px` (`mono-sm`, `label-sm`) sur fond `#FAF9F5` ou `#F4F4F0`.
-- **Mesure** : `#737873` sur `#FAF9F5` donne un ratio d'environ **4.27:1** (< `4.5:1` requis par WCAG AA). `noema_sanctuaire_clair` avait d'ailleurs corrigé ce point en utilisant `text-light-on-surface-variant` (`#434844`, ratio > 9:1).
-- **Correction obligatoire en Flutter** : tout texte `12px`/`14px` en thème clair doit utiliser `colorScheme.onSurfaceVariant` (`#434844`) ou `colorScheme.secondary` (`#6E5B3F`, ratio > 6:1), jamais `outline`.
+- **Mesure** : `#737873` sur `#FAF9F5` donne un ratio de **4,27:1** et atteint **4,08:1** sur `#F4F4F0` (< `4.5:1` requis par WCAG AA). `noema_sanctuaire_clair` avait d'ailleurs corrigé ce point en utilisant `text-light-on-surface-variant` (`#434844`, ratio 8,86:1 sur Ivoire et 8,47:1 sur `#F4F4F0`).
+- **Correction obligatoire en Flutter** : tout texte `12px`/`14px` en thème clair doit utiliser `colorScheme.onSurfaceVariant` (`#434844`) ou `colorScheme.secondary` (`#6E5B3F`, ratio 6,17:1 sur Ivoire et 5,89:1 sur `#F4F4F0`), jamais `outline`.
 
-### B. Cibles tactiles inférieures à `48×48dp`
+### B. Cibles tactiles inférieures au seuil Noema de `48×48dp`
 - `noema_catalogue` : `.filter-chip` a `min-h-[36px]`.
 - `noema_r_sultats_de_recherche` : bouton d'effacement `w-[36px] h-[36px]` et puces *Notions liées* `min-h-[36px]`.
 - `noema_lecteur_audio` : `#state-retry-btn` (`min-h-[36px]`) et sélecteur QA `.pstate-btn` (`min-h-[32px]`).

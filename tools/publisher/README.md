@@ -70,9 +70,10 @@ curl.exe -sS -D - -o NUL -H 'Range: bytes=0-1023' $episode.audio_url
 Invoke-WebRequest -Uri $episode.cover_url
 ```
 
-`validate` inspecte et décode les médias sources. `publish --dry-run`
-exécute aussi le traitement et vérifie les médias finaux dans un répertoire
-temporaire. Le résultat décrit la publication prévue. Renseigner
+`validate` inspecte et décode des copies privées des médias sources. La copie
+applique les plafonds de taille et détecte certaines modifications en cours de
+lecture. `publish --dry-run` exécute aussi le traitement et vérifie les médias
+finaux dans un répertoire temporaire. Le résultat décrit la publication prévue. Renseigner
 `PUBLISHER_API_BASE_URL` pour afficher le lien vers la fiche de l’épisode.
 
 | Code | Signification |
@@ -89,7 +90,8 @@ temporaire. Le résultat décrit la publication prévue. Renseigner
 uv run --project tools/publisher noema-demo
 ```
 
-La commande crée un dossier temporaire dédié, génère les médias et publie
+La commande utilise les sources de démonstration du dépôt installé avec `uv sync`.
+Elle crée un dossier temporaire dédié, génère les médias et publie
 les cinq épisodes. Coller les deux lignes PowerShell affichées pour
 `LOCAL_CATALOG_PATH` et `LOCAL_MEDIA_ROOT` dans le terminal où sera lancé
 le backend. Pour choisir l’emplacement, passer `--output` avec un nouveau

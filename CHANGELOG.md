@@ -4,6 +4,13 @@ Toutes les évolutions notables du projet **Noema** sont documentées dans ce fi
 
 ## [Unreleased]
 
+### Consolidation — Phase 02.5
+
+- Contrat HTTP local précisé pour la revalidation et les métadonnées média. Swagger hors ligne livré dans le package backend.
+- Catalogue JSON mis en cache par version du fichier. Les remplacements atomiques restent immédiatement visibles.
+- Validation du publisher sur copies temporaires bornées et confirmation de l’état réellement publié après incident d’écriture.
+- Audit reproductible, preuves de recette et passation Flutter documentés.
+
 ### Added — Phase 02 (Publication privée)
 
 - CLI `noema-publish` pour valider et simuler, normaliser l’audio et la couverture, publier un épisode et synchroniser les thèmes.

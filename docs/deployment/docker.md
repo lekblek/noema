@@ -1,4 +1,6 @@
-# Conteneurisation Docker
+# Conteneurisation Docker cible
+
+L’image et la configuration Docker restent à créer en phase 07. Les paramètres ci-dessous guident cette implémentation.
 
 ## 1. Image Backend (`backend/Dockerfile`)
 

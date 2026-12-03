@@ -8,6 +8,8 @@
 
 ## Architecture du monorepo
 
+L’[index de la documentation Noema](docs/README.md) relie les guides, les contrats, les décisions et les preuves de validation.
+
 ```text
 noema/
 ├── .agents/                  # Skills du projet pour Codex et Antigravity

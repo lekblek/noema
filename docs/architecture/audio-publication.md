@@ -53,9 +53,7 @@ exécutables locaux de référence.
 
 ## Publication et récupération
 
-1. Le pipeline vérifie les entrées et le catalogue. Pour une publication
-   ou une simulation, il copie les fichiers sources vers un dossier
-   temporaire privé avant traitement.
+1. Le pipeline vérifie les entrées et le catalogue. Pour une validation, une publication ou une simulation, il copie l’audio et la couverture dans un espace temporaire privé avec un plafond de copie avant traitement.
 2. Après validation des sorties, le CLI acquiert le verrou par catalogue
    et relit le dernier instantané. Les traitements média se font avant le
    verrou et les préconditions éditoriales sont vérifiées de nouveau sous
@@ -65,14 +63,12 @@ exécutables locaux de référence.
    exclusive. Il synchronise les fichiers avant de remplacer atomiquement
    le catalogue. La route média publie uniquement les clés référencées par
    des épisodes publiés.
-4. Si une écriture échoue, le CLI relit le catalogue et supprime seulement
-   les objets désignés par cette opération qui ne sont référencés par aucun
-   épisode. Après un arrêt forcé, la prochaine commande d’écriture sous
+4. Si une écriture échoue, le CLI relit le catalogue. Quand l’épisode exact est déjà présent, la publication est confirmée. Sinon, le CLI supprime seulement les objets désignés par l’opération et non référencés par un épisode. Après un arrêt forcé, la prochaine commande d’écriture sous
    le même verrou réconcilie les journaux avant de modifier le catalogue.
    Un journal invalide ou associé à une autre racine média interrompt
    l’écriture pour permettre de corriger la configuration.
 
-La simulation et la validation restent en lecture seule. La synchronisation
+La simulation et la validation laissent le catalogue et le stockage média intacts. Elles écrivent uniquement leur espace temporaire de travail. La synchronisation
 fusionne thèmes et citations par identifiant, valide l’instantané entier et
 préserve les thèmes absents du fichier d’entrée. Une nouvelle citation
 active désactive l’ancienne. Si le résultat est identique, le JSON n’est
@@ -81,7 +77,7 @@ pas réécrit.
 Les processus d’écriture doivent partager le même catalogue, la même racine
 média et le verrou associé, sur un stockage local de confiance. Une
 interruption brutale peut laisser des répertoires de version vides ou des
-fichiers temporaires `noema-publication-*` hors du stockage. Il est possible
+fichiers temporaires `noema-publication-*` ou `noema-validation-*` hors du stockage. Il est possible
 de les supprimer après avoir vérifié qu’aucune publication ne les utilise.
 Une panne du volume ou une écriture externe au verrou demande une
 vérification du catalogue et, si nécessaire, une restauration depuis une

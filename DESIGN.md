@@ -16,7 +16,7 @@ Ce document synthétise le système de design de **Noema** (*Sanctuaire Éditori
 - **Couleurs de marque** : Obsidienne `#121412`, Vert sauge `#2E4035`, Sable `#C8B08E`, Ivoire `#FAF9F5`.
 - **Thème sombre (par défaut)** : fond `#121412` (jamais `#000000` pur), surfaces tonales `#1A1C1A` → `#333533`, action primaire `#B7CCBD` (texte `#23342A`), accent éditorial `#DCC3A0`.
 - **Thème clair** : fond `#FAF9F5`, surfaces tonales `#FFFFFF` / `#F4F4F0` → `#E2E3DF`, action primaire `#182A20` (texte `#FFFFFF`), accent `#6E5B3F`.
-- **Correction d'accessibilité obligatoire par rapport aux exports HTML** : en thème clair, les textes secondaires/métadonnées de `12px` doivent utiliser `onSurfaceVariant` (`#434844`, contraste > 9:1) ou `secondary` (`#6E5B3F`, contraste > 6:1) et non `outline` (`#737873`, contraste ~4.27:1 < 4.5:1).
+- **Correction d'accessibilité obligatoire par rapport aux exports HTML** : en thème clair, les textes secondaires/métadonnées de `12px` doivent utiliser `onSurfaceVariant` (`#434844`, contraste 8,86:1 sur Ivoire) ou `secondary` (`#6E5B3F`, contraste 6,17:1 sur Ivoire) et non `outline` (`#737873`, contraste ~4.27:1 < 4.5:1).
 
 ## 3. Typographie
 

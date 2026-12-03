@@ -3,8 +3,7 @@
 ## 1. Abstraction `MediaStorage`
 
 L’interface `MediaStorage` soustrait le backend aux détails du stockage.
-Le backend lit via `exists` et `resolve_public_url`. Le publisher de la
-phase 02 utilise également `put_object` et `delete_object` sous verrou.
+Le service catalogue produit les URL. Le routeur média local vérifie les références publiées et sert les fichiers trouvés par l’adaptateur. Le publisher de la phase 02 écrit les objets sous verrou.
 
 - `put_object(key: str, source_path: Path, content_type: str) -> str`
 - `exists(key: str) -> bool`
@@ -16,7 +15,7 @@ phase 02 utilise également `put_object` et `delete_object` sous verrou.
 | Environnement | Adaptateur | Distribution |
 | :--- | :--- | :--- |
 | **Local / Tests** | `LocalMediaStorage` | Lit et écrit sous `LOCAL_MEDIA_ROOT` (`./storage/media/`). FastAPI sert `/media/{key}` avec `Range` et `Cache-Control: no-cache`. |
-| **Cloud (Prod / Staging)** | `GcsMediaStorage` | Téléverse dans un bucket GCS dédié (`GCS_MEDIA_BUCKET`). Distribution **directe** par HTTPS depuis GCS (ou Cloud CDN devant GCS), sans passer par Cloud Run. |
+| **Cloud cible (production et staging)** | `GcsMediaStorage` | Téléverse dans un bucket GCS dédié (`GCS_MEDIA_BUCKET`). Distribution **directe** par HTTPS depuis GCS (ou Cloud CDN devant GCS), sans passer par Cloud Run. |
 
 En local, la route vérifie sur chaque requête que la clé exacte est référencée
 par au moins un épisode publié. La cible doit être un fichier régulier dans la
@@ -33,3 +32,7 @@ publication privée.
 - **Couverture** : `covers/{slug}/v{version}/cover-800.webp`
 - **Immutabilité dans GCS** : versionner le préfixe `v{n}` (ou identifiant immuable de publication en local) lors d'un remplacement d'audio/couverture permet de servir les fichiers avec `Cache-Control: public, max-age=31536000, immutable` sans invalidation manuelle complexe.
 - **CORS sur GCS** : autoriser uniquement `GET`, `HEAD` avec exposition des en-têtes `Content-Range`, `Content-Length`, `Accept-Ranges` si lecture web/outils de diagnostic.
+
+## 4. Consultation HTTP locale
+
+Revalider l’objet avec `If-None-Match`. `GET` et `HEAD` renvoient `304` lorsque le validateur correspond après les contrôles de publication et de présence sur disque. `HEAD` ignore `Range` et renvoie les en-têtes sans corps. Pour `GET`, une demande de plage peut être assortie de `If-Range`. Ces règles permettent de reprendre une lecture sans combiner les octets de deux versions. [Statuts et en-têtes](api-design.md).

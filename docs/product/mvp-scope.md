@@ -8,7 +8,7 @@
 | **Accueil éditorial (Sanctuaire)** | Épisode à la une, citation éditoriale, écoutes récentes |
 | **Catalogue** | Liste complète des épisodes, filtrage par thème/discipline |
 | **Thèmes et catégories** | Liste des axes philosophiques avec nombre d'épisodes et navigation filtrée |
-| **Recherche** | Recherche plein texte sur titre, description, intervenant, thème et notions |
+| **Recherche** | Recherche sur titre, résumé, intervenant et notions, avec un parcours distinct de filtrage par thème |
 | **Détails d'un épisode** | Pochette, numéro/durée/date, intervenant, argument philosophique, questions abordées, écoute, partage |
 | **Lecteur audio complet** | Play/Pause, seekbar interactive, `-15s`, `+30s`, vitesse (`0.8×`–`2.0×`), partage, gestion d'états |
 | **Mini-lecteur persistant** | Barre persistante au-dessus de la navigation inférieure sur Sanctuaire, Catalogue, Thèmes, Recherche |

@@ -35,6 +35,6 @@
 
 ## 6. Parcours F — Publication privée d'un épisode (Opérateur)
 
-1. L'éditeur prépare un dossier contenant `episode.json`, `audio.wav` (ou `.mp3`/`.m4a`) et `cover.jpg`/`.png`.
-2. Il exécute `uv run noema-publish publish ./drafts/ep19`.
-3. L'outil vérifie le schéma, inspecte le média via `ffprobe`, normalise l'audio et optimise la couverture via `ffmpeg`/Pillow, téléverse les médias vers le stockage configuré et met à jour le catalogue.
+1. L’éditeur crée un dossier privé sous `content/inbox/`, avec `episode.yaml` ou `episode.json`, un audio et une couverture.
+2. Il exécute `validate`, puis `publish --dry-run` pour vérifier les sorties sans modifier le catalogue.
+3. Il lance `publish` et vérifie l’apparition de l’épisode dans l’API. Le CLI normalise l’audio et prépare la couverture avant de rendre l’épisode visible. [Guide éditorial](../../tools/publisher/README.md).

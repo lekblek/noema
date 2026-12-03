@@ -66,3 +66,5 @@ Pour toute phase de `docs/roadmap/steps.md`, appliquer strictement la boucle en 
 
 - Ne jamais marquer une tâche comme terminée (`[x]`) sans preuve vérifiée (commande exécutée après la dernière modification).
 - Ne jamais inventer de résultat de test, de version de paquet ou de comportement non observé.
+- Relier une correction de contrat ou d’invariant à un test, à sa documentation de référence et à une preuve exécutée. Consulter les notes officielles avant de modifier une dépendance.
+- Isoler les recettes qui écrivent dans le catalogue ou le stockage. Employer des données synthétiques dans un répertoire temporaire et un serveur lié à la boucle locale.

@@ -40,7 +40,11 @@ async def protect_requests(
     request: Request, call_next: RequestResponseEndpoint, rate_limit: CatalogRateLimit
 ) -> Response:
     try:
-        if request.method == "GET" and request.url.path.startswith("/v1/"):
+        root = request.scope.get("root_path", "").rstrip("/")
+        path = request.scope["path"]
+        if root and path.startswith(root + "/"):
+            path = path[len(root) :]
+        if request.method == "GET" and path.startswith("/v1/"):
             rate_limit.check(monotonic())
         return await call_next(request)
     except NoemaError as error:

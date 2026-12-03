@@ -71,16 +71,40 @@ def test_multipart_ranges_and_if_range(client: TestClient) -> None:
     )
 
 
-def test_head_metadata(client: TestClient) -> None:
-    response = client.head(URL)
+@pytest.mark.parametrize("header", [None, "bytes=0-15", "bytes=1000000000-", "not-a-range"])
+def test_head_returns_complete_metadata_and_ignores_range(
+    client: TestClient, header: str | None
+) -> None:
+    response = client.head(URL, headers={"Range": header} if header is not None else None)
     assert response.status_code == 200
     assert response.content == b""
     assert response.headers["Content-Length"] == str(AUDIO.stat().st_size)
+    assert "Content-Range" not in response.headers
 
 
-@pytest.mark.parametrize(
-    "value", ["not-a-range", "items=0-32", "bytes=20-10", "bytes=" + "1" * 1020]
-)
+@pytest.mark.parametrize("method", ["GET", "HEAD"])
+def test_media_cache_revalidates_with_etag(client: TestClient, method: str) -> None:
+    initial = client.get(URL)
+    etag = initial.headers["ETag"]
+    for validator in (etag, f'"a,bc", W/{etag}', "*"):
+        cached = client.request(
+            method, URL, headers={"Range": "bytes=0-15", "If-None-Match": validator}
+        )
+        assert cached.status_code == 304
+        assert cached.content == b""
+        assert cached.headers["ETag"] == etag
+        assert cached.headers["Cache-Control"] == "no-cache"
+        assert "Content-Range" not in cached.headers
+    assert client.request(method, URL, headers={"If-None-Match": '"stale"'}).status_code == 200
+
+
+def test_unknown_range_unit_returns_complete_media(client: TestClient) -> None:
+    response = client.get(URL, headers={"Range": "items=0-32"})
+    assert response.status_code == 200
+    assert response.content == AUDIO.read_bytes()
+
+
+@pytest.mark.parametrize("value", ["not-a-range", "bytes=20-10", "bytes=" + "1" * 1020])
 def test_malformed_range(client: TestClient, value: str) -> None:
     response = client.get(URL, headers={"Range": value})
     assert response.status_code == 400

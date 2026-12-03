@@ -201,9 +201,11 @@ def test_openapi_export_matches_running_app(client: TestClient) -> None:
         "/v1/search",
         "/media/{path}",
     }
-    assert all(set(operations) == {"get"} for operations in spec["paths"].values())
     paths = spec["paths"]
+    for path, operations in paths.items():
+        assert set(operations) == ({"get", "head"} if path == "/media/{path}" else {"get"})
     assert "ETag" in paths["/v1/episodes"]["get"]["responses"]["304"]["headers"]
+    assert "Retry-After" in paths["/v1/episodes"]["get"]["responses"]["429"]["headers"]
     assert any(
         parameter["name"].lower() == "if-none-match"
         for parameter in paths["/v1/episodes"]["get"]["parameters"]
@@ -214,7 +216,17 @@ def test_openapi_export_matches_running_app(client: TestClient) -> None:
         ]
         == "#/components/schemas/ErrorResponse"
     )
-    assert "audio/mp4" in paths["/media/{path}"]["get"]["responses"]["206"]["content"]
+    media_get = paths["/media/{path}"]["get"]
+    assert "audio/mp4" in media_get["responses"]["206"]["content"]
+    assert {param["name"] for param in media_get["parameters"]} == {
+        "path",
+        "Range",
+        "If-Range",
+        "If-None-Match",
+    }
+    media_head = paths["/media/{path}"]["head"]
+    assert "content" not in media_head["responses"]["200"]
+    assert "ETag" in media_head["responses"]["304"]["headers"]
 
 
 def test_swagger_assets_are_served_locally(client: TestClient) -> None:

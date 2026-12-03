@@ -4,9 +4,11 @@
 
 | Famille | Source légale | Fichiers requis |
 | :--- | :--- | :--- |
-| **Playfair** | Google Fonts (SIL OFL 1.1) | `Playfair-Regular.ttf`, `Playfair-Medium.ttf`, `Playfair-SemiBold.ttf`, `Playfair-Italic.ttf`, `Playfair-MediumItalic.ttf` |
-| **Poppins** | Google Fonts (SIL OFL 1.1) | `Poppins-Regular.ttf`, `Poppins-Medium.ttf` |
-| **Source Code Pro** | Google Fonts (SIL OFL 1.1) | `SourceCodePro-Regular.ttf`, `SourceCodePro-Medium.ttf` |
+| **Playfair** | [SIL OFL 1.1](https://raw.githubusercontent.com/google/fonts/main/ofl/playfair/OFL.txt) | Graisses 400, 500 et 600 et italique selon les jetons |
+| **Poppins** | [SIL OFL 1.1](https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/OFL.txt) | Graisses 400 et 500 |
+| **Source Code Pro** | [SIL OFL 1.1](https://raw.githubusercontent.com/google/fonts/main/ofl/sourcecodepro/OFL.txt) | Graisses 400 et 500 et chiffres tabulaires |
+
+Les familles et graisses sont le contrat graphique. Les noms physiques des fichiers dépendent de la version distribuée. En phase 03, relever les révisions de source, joindre les notices OFL et vérifier le rendu hors ligne.
 
 ## 2. Iconographie et emblèmes
 
@@ -18,6 +20,6 @@
 
 - **Problème identifié dans l'audit** : les 5 URLs `https://lh3.googleusercontent.com/aida/...` présentes dans les maquettes Stitch sont temporaires et ne doivent **pas** être utilisées en production.
 - **Stratégie MVP** :
-  1. Jeu de couvertures locales de démonstration libres de droits / générées pour les tests locaux (`data/seed/covers/`), ingérées via `tools/publisher/` dans `storage/media/covers/`.
-  2. En production, couvertures servies depuis **Google Cloud Storage** au format WebP/JPEG optimisé (`800×800px`, sans métadonnées EXIF).
+  1. Couvertures géométriques synthétiques générées par `noema-demo` dans le stockage média propre à la démonstration. [Jeu de démonstration](../../data/seed/README.md).
+  2. En production, couvertures servies depuis **Google Cloud Storage** au format WebP produit par le CLI (`800×800px`, sans métadonnées EXIF).
   3. Asset de repli embarqué (`mobile/assets/images/cover_fallback.png` ou widget vectoriel `NoemaCoverPlaceholder`) affiché en cas d'image manquante ou hors-ligne non cachée.

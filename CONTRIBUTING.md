@@ -24,6 +24,16 @@ Consulter [docs/development/prerequisites.md](docs/development/prerequisites.md)
 - Les opérations Git modifiant l'historique (`commit`, `push`, `rebase`, `tag`) sont exécutées par le mainteneur humain.
 - Détails complets dans [docs/development/git-workflow.md](docs/development/git-workflow.md).
 
-## 5. Vérifications avant validation d'une tâche
+## 5. Revue et validation
+
+Relier le changement à l’exigence et à sa preuve. Vérifier les entrées
+invalides, les erreurs partielles et la compatibilité des appelants. Pour une
+évolution HTTP, régénérer OpenAPI et examiner les différences de statuts,
+d’en-têtes et de schémas. Pour un changement média ou stockage, utiliser des
+fixtures temporaires et vérifier la préservation des données existantes.
+
+Inclure dans la revue les résultats des commandes et les limites des tests.
+Les incidents reproductibles et les risques hérités restent tracés vers le
+prochain jalon.
 
 Voir [docs/development/quality-gates.md](docs/development/quality-gates.md) et [docs/roadmap/definition-of-done.md](docs/roadmap/definition-of-done.md).

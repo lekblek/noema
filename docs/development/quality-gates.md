@@ -2,7 +2,9 @@
 
 Aucune phase ou tâche ne peut être validée sans passage complet des portes applicables :
 
-## 1. Backend & Publisher CLI (`backend/`, `tools/publisher/`)
+## 1. Backend et publisher CLI (`backend/`, `tools/publisher/`)
+
+- `uv sync --locked` et `uv lock --check` dans chaque projet.
 - `uv run ruff check .` → 0 erreur
 - `uv run ruff format --check .` → 0 écart
 - `uv run pyright` → 0 erreur de type
@@ -16,5 +18,5 @@ Aucune phase ou tâche ne peut être validée sans passage complet des portes ap
 
 ## 3. Sécurité & Documentation
 - Aucun secret ou fichier `.env` suivi par Git.
-- Contrats OpenAPI synchronisés avec les modèles Dart.
+- Contrat OpenAPI régénéré à l’identique par les tests backend. Synchronisation avec les DTO Dart à partir de leur introduction en phase 04.
 - `docs/roadmap/steps.md` et `docs/roadmap/progress.md` mis à jour après vérification effective.

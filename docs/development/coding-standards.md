@@ -13,7 +13,7 @@
 ## 2. Python (`backend/`, `tools/publisher/`)
 
 - **Style & Lint** : **Ruff** (`E`, `F`, `I`, `UP`, `B`, `SIM`, `S` règles de sécurité Bandit intégrées) + `ruff format`.
-- **Typage** : **Pyright** en mode `standard` ou `strict` — annotations de type complètes sur toutes les fonctions publiques et schémas Pydantic v2.
+- **Typage** : **Pyright** en mode `strict` dans les deux projets — annotations de type complètes sur toutes les fonctions publiques et schémas Pydantic v2.
 - **Conventions** :
   - Fonctions courtes à retour anticipé (*early return*).
   - Pas d'effets de bord au niveau module à l'import (factory `create_app()`).

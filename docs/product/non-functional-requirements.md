@@ -9,7 +9,7 @@
 
 ## 2. Accessibilité (WCAG 2.2 AA)
 
-- **NFR-05 — Contraste** : ratio >= `4.5:1` pour tout texte <= `18px` et >= `3:1` pour les grands titres et composants graphiques, dans les deux thèmes.
+- **NFR-05 — Contraste** : ratio d’au moins `4.5:1` pour le texte courant et d’au moins `3:1` pour les grands textes et les composants graphiques concernés, dans les deux thèmes. [Règles de mesure](../design/accessibility.md).
 - **NFR-06 — Cibles tactiles** : surface interactive minimale de `48×48dp` pour tout bouton, puce interactive, icône d'en-tête ou contrôle du lecteur.
 - **NFR-07 — Mise à l'échelle typographique** : prise en charge complète de `MediaQuery.textScalerOf(context)` jusqu'à `2.0×` sans chevauchement ni texte coupé sur les titres principaux.
 - **NFR-08 — Mouvement réduit et lecteurs d'écran** : respect strict de `MediaQuery.disableAnimationsOf(context)`, étiquetage `Semantics` complet (TalkBack / VoiceOver) et double codage des états (icône + texte).

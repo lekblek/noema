@@ -8,8 +8,8 @@
 2. **Tests de widgets et Golden Tests (`flutter_test`)** :
    - Rendu des écrans clés en thèmes sombre et clair, états de chargement/vide/erreur, vérification des `Semantics`, absence d'overflow sous `textScaler = 2.0`.
 3. **Tests d'intégration** :
-   - **Backend (`pytest` + `TestClient` / `httpx`)** : endpoints `/v1/*`, `/health/*`, `/media/*` incluant tests réels HTTP `Range: bytes=0-511` → `206 Partial Content`.
-   - **Publisher CLI** : test bout-en-bout sur un échantillon audio synthétisé via `ffmpeg -f lavfi -i sine=...` + image Pillow.
+   - **Backend (`pytest` + `TestClient` / `httpx2`)** : routes `/v1/*`, `/health/*` et `/media/*`. Les tests du contrat ASGI sont complétés par une recette quand Uvicorn écoute réellement sur la boucle locale.
+   - **Publisher CLI** : fichiers temporaires, audio synthétique et image Pillow. FFmpeg et FFprobe traitent les fixtures. Les tests contrôlent le verrou, le retour arrière et la visibilité du catalogue au point d’engagement.
    - **Mobile (`integration_test`)** : parcours critique Sanctuaire → Catalogue → Détails → Lecture/Pause → Reprise après redémarrage → Paramètres.
 
 ## 2. Règle d'or
