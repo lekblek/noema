@@ -1,9 +1,10 @@
-from collections.abc import Mapping
-
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
+
+from app.core.exceptions import CatalogUnavailable as CatalogUnavailable
+from app.core.exceptions import NoemaError as NoemaError
 
 
 class ErrorDetail(BaseModel):
@@ -14,26 +15,6 @@ class ErrorDetail(BaseModel):
 
 class ErrorResponse(BaseModel):
     error: ErrorDetail
-
-
-class NoemaError(Exception):
-    def __init__(
-        self,
-        code: str,
-        status_code: int,
-        message: str,
-        headers: Mapping[str, str] | None = None,
-    ) -> None:
-        super().__init__(message)
-        self.code = code
-        self.status_code = status_code
-        self.message = message
-        self.headers = headers
-
-
-class CatalogUnavailable(NoemaError):
-    def __init__(self) -> None:
-        super().__init__("CATALOG_UNAVAILABLE", 503, "Le catalogue est momentanément indisponible.")
 
 
 def error_response(request: Request, error: NoemaError) -> JSONResponse:

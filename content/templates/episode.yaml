@@ -1,0 +1,15 @@
+slug: illusion-du-moi
+number: 1
+title: "L’illusion du moi"
+summary: "Un résumé de l’épisode en une ou deux phrases."
+argument: "Présentez ici l’argument philosophique développé dans l’épisode."
+speaker: "Nom ou qualité de l’intervenant, avec son accord"
+theme_id: conscience
+concepts:
+  - Identité
+  - Conscience
+questions:
+  - "Qu’est-ce qui fait la continuité du moi ?"
+cover_alt: "Décrivez la couverture et les éléments utiles à la compréhension."
+is_featured: false
+published_at: "2026-12-03T08:00:00+01:00"

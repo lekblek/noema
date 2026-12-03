@@ -64,6 +64,7 @@ mobile/android/app/release/
 # === Local Media & Runtime Data ===
 storage/
 data/local/
+content/inbox/
 *.mp3
 *.m4a
 # Fixture audio synthétique reproductible.

@@ -1,0 +1,58 @@
+[project]
+name = "noema-publisher"
+version = "0.1.0"
+description = "Publication privée des podcasts Noema"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "noema-backend==0.1.0",
+    "click>=8.2,<9",
+    "pydantic>=2.12,<3",
+    "pydantic-settings>=2.12,<3",
+    "pyyaml>=6.0.2,<7",
+    "pillow>=13,<14",
+    "filelock>=4.2.1,<5",
+]
+
+[project.scripts]
+noema-publish = "publisher.cli:main"
+noema-demo = "publisher.demo:main"
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "publisher"
+module-root = ""
+
+[tool.uv.sources]
+noema-backend = { path = "../../backend", editable = true }
+
+[dependency-groups]
+dev = [
+    "httpx2>=2,<3",
+    "pyright>=1.1.400,<2",
+    "pytest>=9,<10",
+    "ruff>=0.15,<1",
+    "types-pyyaml>=6.0,<7",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*.py" = ["S101"]
+
+[tool.pyright]
+include = ["publisher", "tests"]
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
+
+[tool.pytest.ini_options]
+addopts = "--strict-config --strict-markers"
+testpaths = ["tests"]

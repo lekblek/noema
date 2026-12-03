@@ -37,7 +37,15 @@ relatifs partent de la racine du monorepo. Les modes `staging` et `prod`
 désactivent les routes de développement. Les adaptateurs de production sont
 prévus en phase 07.
 
-## Essayer avec les données de démonstration
+## Publier ou essayer les données de démonstration
+
+Le [CLI privé](../tools/publisher/README.md) et l’API partagent le même
+catalogue et le même stockage local. Il est possible de publier les cinq
+épisodes synthétiques avec `uv run --project tools/publisher noema-demo`
+depuis la racine. Le catalogue devient consultable sans redémarrer Uvicorn.
+
+Pour exercer les fixtures rapides du backend seul, utiliser le parcours
+ci-dessous.
 
 Dans un terminal PowerShell depuis `backend/`, générer un catalogue fictif et
 des médias synthétiques dans un dossier temporaire dédié.

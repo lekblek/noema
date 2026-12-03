@@ -7,7 +7,7 @@ from time import sleep
 from pydantic import ValidationError
 
 from app.catalog.domain import CatalogSnapshot
-from app.core.errors import CatalogUnavailable
+from app.core.exceptions import CatalogUnavailable
 
 
 def _retry_sharing_conflict[T](operation: Callable[[], T]) -> T:

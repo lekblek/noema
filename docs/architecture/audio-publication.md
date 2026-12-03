@@ -1,34 +1,88 @@
-# Pipeline de publication privée des podcasts (`tools/publisher`)
+# Publication privée des podcasts
 
-## 1. Principes
+La publication s’exécute depuis le poste éditorial au moyen de
+[`noema-publish`](../../tools/publisher/README.md). FastAPI lit le catalogue
+et les médias depuis ses routes GET. L’état de publication est défini par
+l’instantané du catalogue.
 
-La publication des épisodes est **strictement privée** : aucun formulaire web public, aucun endpoint d'upload exposé sur l'API FastAPI. L'éditeur exécute un CLI Python reproductible sur son poste (ou en pipeline privé).
+## Code partagé et configuration
 
-## 2. Entrées attendues d'un épisode
+Le publisher déclare avec `uv` une dépendance locale éditable vers
+`noema-backend`. Les deux projets conservent leur environnement et leur
+verrou respectifs. Le CLI importe les modèles de domaine, la configuration
+locale et les adaptateurs JSON/disque depuis le même package `app`. Il
+s’exécute indépendamment des routeurs et du serveur. `EpisodeInput`
+rend obligatoires les données éditoriales d’`EpisodeEditorial`. Le pipeline
+complète ensuite le modèle `Episode` avec les données mesurées.
+[Documentation uv sur les dépendances locales](https://docs.astral.sh/uv/concepts/dependencies/#path).
 
-Un répertoire source contenant :
-- `episode.yaml` ou `episode.json` : `slug`, `number`, `title`, `summary`, `argument`, `speaker`, `theme_id`, `concepts`, `questions`, `cover_alt`, `is_featured`, `published_at`.
-- `audio.*` (`.wav`, `.flac`, `.mp3`, `.m4a`, `.aac`).
-- `cover.*` (`.png`, `.jpg`, `.jpeg`, `.webp`).
+Click suffit aux trois commandes éditoriales et permet de déclarer
+explicitement les chemins, les options et les codes de sortie. Pydantic et
+Pydantic Settings partagent le typage, PyYAML charge les documents avec le
+chargeur sûr, Pillow traite la couverture et FileLock coordonne les
+écritures entre processus Windows et Unix. FFmpeg et FFprobe sont les
+exécutables locaux de référence.
 
-## 3. Étapes de la pipeline
+## Validation et production des médias
 
-1. **Validation des métadonnées** : validation stricte via Pydantic (formats slug, longueurs, thème existant).
-2. **Inspection audio (`ffprobe`)** : vérification du flux audio réel (présence d'un stream `codec_type == "audio"`, durée > 10s, absence de corruption).
-3. **Normalisation & transcodage (`ffmpeg`)** :
-   - Normalisation loudness **EBU R128** (`loudnorm=I=-16:TP=-1.5:LRA=11`) pour une homogénéité confortable d'écoute d'un épisode à l'autre.
-   - Encodage **AAC-LC `128 kbps`**, `44100 Hz`, stéréo/mono adapté, avec `-movflags +faststart` en `.m4a`.
-   - Extraction de la durée exacte finale via `ffprobe` sur le fichier produit.
-4. **Traitement de la couverture (Pillow)** :
-   - Vérification de la signature réelle d'image et des dimensions minimales (`>= 600×600px`).
-   - Suppression de toutes les métadonnées EXIF/GPS, recadrage carré centré `800×800px`, export en WebP (qualité 85).
-5. **Publication atomique** :
-   - Upload de l'audio et de la couverture vers `MediaStorage` (local ou GCS).
-   - En cas d'échec à une étape, suppression des objets déjà déposés lors de cette exécution.
-   - Écriture/mise à jour de l'épisode dans `CatalogRepository` (`catalog.json` atomique via fichier temporaire + `os.replace`, ou transaction Firestore).
+- Métadonnées strictes, en UTF-8, jusqu’à 128 Kio. Les clés dupliquées,
+  alias YAML et objets Python sérialisés sont rejetés. Le thème doit
+  exister et un slug existant est un conflit, y compris pour un brouillon
+  ou une archive. Une tentative de second épisode publié mis en avant
+  est rejetée.
+- L’audio source doit durer strictement plus de 10 secondes. Le conteneur
+  réel doit correspondre à WAV, FLAC, MP3, M4A ou AAC. FFprobe inspecte
+  le flux, puis FFmpeg décode le fichier entier avec les erreurs de lecture
+  fatales. Les seules entrées FFmpeg autorisées sont les fichiers locaux.
+- La normalisation EBU R128 utilise deux passes, cible −16 LUFS, un
+  plafond de −1,5 dBTP et une plage cible de 11 LU. Le résultat est encodé
+  en AAC-LC à 128 kbit/s cible et 44,1 kHz, en mono si la source est mono
+  ou en stéréo sinon. Le CLI vérifie l’ordre des atomes `moov` et `mdat`
+  pour le démarrage rapide. Après l’encodage, il mesure le fichier final
+  et exige −16 LUFS ±1 LU, un true peak ≤ −1 dBTP et une LRA ≤ 13 LU.
+  Le plafond de true peak n’impose pas de remonter les pics d’un signal
+  peu dynamique. La durée exacte est mesurée puis arrondie à la seconde
+  la plus proche dans le catalogue. [Documentation FFmpeg loudnorm](https://ffmpeg.org/ffmpeg-filters.html#loudnorm).
+- La couverture doit être une image fixe valide d’au moins 600 × 600
+  pixels et d’au plus 25 mégapixels. Pillow applique son orientation
+  EXIF, recadre au centre et écrit un carré WebP 800 × 800 à la qualité
+  85. Les données EXIF, GPS, XMP et ICC ne sont pas transférées. Les
+  tailles maximales d’entrée par défaut sont 250 Mio pour l’audio et
+  10 Mio pour l’image. Le délai maximal par commande média est de
+  900 secondes. Ces plafonds sont configurables dans le `.env`.
 
-## 4. Commandes CLI cibles
+## Publication et récupération
 
-- `uv run noema-publish validate <dossier>` : contrôle à blanc sans écriture.
-- `uv run noema-publish publish <dossier> [--dry-run]` : exécute la pipeline complète.
-- `uv run noema-publish seed-themes <themes.yaml>` : synchronise le référentiel des thèmes et citations.
+1. Le pipeline vérifie les entrées et le catalogue. Pour une publication
+   ou une simulation, il copie les fichiers sources vers un dossier
+   temporaire privé avant traitement.
+2. Après validation des sorties, le CLI acquiert le verrou par catalogue
+   et relit le dernier instantané. Les traitements média se font avant le
+   verrou et les préconditions éditoriales sont vérifiées de nouveau sous
+   verrou. La synchronisation des thèmes utilise le même verrou.
+3. Le CLI écrit un journal privé à côté du catalogue. Il dépose les deux
+   médias avec des clés versionnées propres à l’opération et une ouverture
+   exclusive. Il synchronise les fichiers avant de remplacer atomiquement
+   le catalogue. La route média publie uniquement les clés référencées par
+   des épisodes publiés.
+4. Si une écriture échoue, le CLI relit le catalogue et supprime seulement
+   les objets désignés par cette opération qui ne sont référencés par aucun
+   épisode. Après un arrêt forcé, la prochaine commande d’écriture sous
+   le même verrou réconcilie les journaux avant de modifier le catalogue.
+   Un journal invalide ou associé à une autre racine média interrompt
+   l’écriture pour permettre de corriger la configuration.
+
+La simulation et la validation restent en lecture seule. La synchronisation
+fusionne thèmes et citations par identifiant, valide l’instantané entier et
+préserve les thèmes absents du fichier d’entrée. Une nouvelle citation
+active désactive l’ancienne. Si le résultat est identique, le JSON n’est
+pas réécrit.
+
+Les processus d’écriture doivent partager le même catalogue, la même racine
+média et le verrou associé, sur un stockage local de confiance. Une
+interruption brutale peut laisser des répertoires de version vides ou des
+fichiers temporaires `noema-publication-*` hors du stockage. Il est possible
+de les supprimer après avoir vérifié qu’aucune publication ne les utilise.
+Une panne du volume ou une écriture externe au verrou demande une
+vérification du catalogue et, si nécessaire, une restauration depuis une
+sauvegarde. Les clés ne sont pas réutilisées pour remplacer des épisodes.

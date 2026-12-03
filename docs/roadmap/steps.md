@@ -97,22 +97,24 @@ Les [preuves de vérification de la phase 01](progress.md#preuves-de-validation)
 
 ## Phase 02 — Outil CLI de Publication Privée (`tools/publisher`)
 
+Consulter les [preuves de vérification de la phase 02](progress.md#preuves-de-validation-de-la-phase-02).
+
 ### Sous-phase 02.1 — Validation et pipeline média FFmpeg / Pillow
-- [ ] **P02-T01 — Initialiser le package `tools/publisher/` avec `uv`**
+- [x] **P02-T01 — Initialiser le package `tools/publisher/` avec `uv`**
   - **Objectif** : Configurer `pyproject.toml`, CLI (`typer` ou `click`), `pydantic`, `pyyaml`, `pillow`, dépendances dev Ruff/Pyright/Pytest.
   - **Dépendances** : `P01-T03`.
   - **Fichiers concernés** : `tools/publisher/pyproject.toml`, `tools/publisher/uv.lock`, `tools/publisher/publisher/__init__.py`.
   - **Critères d'acceptation** : Commande `uv run noema-publish --help` fonctionnelle.
   - **Vérifications nécessaires** : `uv run noema-publish --help`.
 
-- [ ] **P02-T02 — Implémenter la validation des métadonnées et fichiers sources**
+- [x] **P02-T02 — Implémenter la validation des métadonnées et fichiers sources**
   - **Objectif** : Valider `episode.yaml`/`json`, vérifier magic bytes audio et image, tailles max, unicité slug et existence thème.
   - **Dépendances** : `P02-T01`.
   - **Fichiers concernés** : `tools/publisher/publisher/validator.py`, `tools/publisher/tests/test_validator.py`.
   - **Critères d'acceptation** : Rejet explicite de tout fichier corrompu, extension trompeuse ou métadonnée invalide.
   - **Vérifications nécessaires** : `uv run pytest tests/test_validator.py`.
 
-- [ ] **P02-T03 — Implémenter le pipeline FFprobe / FFmpeg et Pillow**
+- [x] **P02-T03 — Implémenter le pipeline FFprobe / FFmpeg et Pillow**
   - **Objectif** : Inspecter l'audio (`ffprobe`), normaliser EBU R128 `-16 LUFS` et transcoder en `.m4a` AAC-LC `128k` `-movflags +faststart`, puis optimiser la couverture en WebP `800×800px` sans EXIF.
   - **Dépendances** : `P02-T02`.
   - **Fichiers concernés** : `tools/publisher/publisher/audio_processor.py`, `tools/publisher/publisher/image_processor.py`, `tools/publisher/tests/test_media_processing.py`.
@@ -120,14 +122,14 @@ Les [preuves de vérification de la phase 01](progress.md#preuves-de-validation)
   - **Vérifications nécessaires** : `uv run pytest tests/test_media_processing.py`.
 
 ### Sous-phase 02.2 — Publication atomique et jeu de données local
-- [ ] **P02-T04 — Implémenter les commandes `validate`, `publish` (avec `--dry-run`) et `seed-themes`**
+- [x] **P02-T04 — Implémenter les commandes `validate`, `publish` (avec `--dry-run`) et `seed-themes`**
   - **Objectif** : Publier atomiquement vers `LocalMediaStorage` + `LocalJsonCatalogRepository` avec rollback des fichiers en cas d'échec.
   - **Dépendances** : `P02-T03`, `P01-T04`, `P01-T05`.
   - **Fichiers concernés** : `tools/publisher/publisher/cli.py`, `tools/publisher/publisher/pipeline.py`, `tools/publisher/tests/test_publish_e2e.py`.
   - **Critères d'acceptation** : `--dry-run` ne modifie rien ; `publish` rend l'épisode immédiatement consultable via l'API `/v1/episodes`.
   - **Vérifications nécessaires** : `uv run ruff check .`, `uv run pyright`, `uv run pytest`.
 
-- [ ] **P02-T05 — Créer un jeu de données de démonstration local (`data/seed/`)**
+- [x] **P02-T05 — Créer un jeu de données de démonstration local (`data/seed/`)**
   - **Objectif** : Générer 4 thèmes, 1 citation et 5 épisodes d'exemple (audio synthétique libre + couvertures géométriques locales inspirées de la palette Noema) pour développement et QA sans URL externe `aida`.
   - **Dépendances** : `P02-T04`.
   - **Fichiers concernés** : `data/seed/themes.yaml`, `data/seed/episodes/*`, script de seed documenté.

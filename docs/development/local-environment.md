@@ -2,8 +2,8 @@
 
 Le [backend Noema](../../backend/README.md) démarre en local avec un catalogue
 JSON et un stockage sur disque. La commande de lancement lit le `.env` à la
-racine du dépôt. Le jeu de démonstration de la phase 01 est isolé dans un
-répertoire temporaire et contient de l’audio synthétique.
+racine du dépôt. Les [données de démonstration du publisher](../../data/seed/README.md) sont
+isolées dans un répertoire temporaire et contiennent de l’audio synthétique.
 
 ## Démarrage PowerShell
 

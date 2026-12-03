@@ -1,0 +1,26 @@
+themes:
+  - id: conscience
+    slug: conscience-esprit
+    name: Conscience & Esprit
+    description: Les formes de l’expérience, de la perception et de l’attention.
+    sort_order: 1
+  - id: existence
+    slug: existence-liberte
+    name: Existence & Liberté
+    description: Le temps vécu, les choix et les manières d’habiter le monde.
+    sort_order: 2
+  - id: psychologie
+    slug: psychologie-des-profondeurs
+    name: Psychologie des profondeurs
+    description: La mémoire, le désir et la part obscure de notre vie intérieure.
+    sort_order: 3
+  - id: ethique
+    slug: ethique-nature-humaine
+    name: Éthique & Nature humaine
+    description: Les responsabilités et les tensions de la vie commune.
+    sort_order: 4
+quotes:
+  - id: attention-et-silence
+    text: "L’attention commence au moment où le silence cesse de demander à être comblé."
+    attribution: "Noema, texte original de démonstration"
+    is_active: true

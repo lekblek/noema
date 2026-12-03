@@ -45,8 +45,7 @@ class EditorialQuote(DomainModel):
     is_active: bool = False
 
 
-class Episode(DomainModel):
-    id: Slug
+class EpisodeEditorial(DomainModel):
     slug: Slug
     number: PositiveInt
     title: ShortText
@@ -56,20 +55,24 @@ class Episode(DomainModel):
     theme_id: Slug
     concepts: tuple[ShortText, ...] = ()
     questions: tuple[LongText, ...] = ()
-    duration_seconds: PositiveInt | None = None
-    audio_key: str | None = None
-    cover_key: str | None = None
     cover_alt: ShortText | None = None
-    audio_mime_type: AudioMime | None = None
-    audio_size_bytes: PositiveInt | None = None
     published_at: AwareDatetime | None = None
     is_featured: bool = False
-    status: EpisodeStatus = "draft"
 
     @field_validator("published_at")
     @classmethod
     def in_utc(cls, value: datetime | None) -> datetime | None:
         return value.astimezone(UTC) if value is not None else None
+
+
+class Episode(EpisodeEditorial):
+    id: Slug
+    duration_seconds: PositiveInt | None = None
+    audio_key: str | None = None
+    cover_key: str | None = None
+    audio_mime_type: AudioMime | None = None
+    audio_size_bytes: PositiveInt | None = None
+    status: EpisodeStatus = "draft"
 
     @model_validator(mode="after")
     def validate_media(self) -> Self:

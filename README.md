@@ -59,7 +59,7 @@ noema/
 
 ## État actuel du projet
 
-- **Phase 01 — Backend FastAPI local** : catalogue éditorial, diffusion audio avec reprise partielle et contrat OpenAPI disponibles en local.
+- **Phase 02 — Publication privée** : validation éditoriale, normalisation des médias et publication locale par le CLI. [Guide PowerShell pour les éditeurs](tools/publisher/README.md).
 - **Démarrage** : depuis la racine, exécuter `Set-Location backend`, `uv sync` puis `uv run python -m app`. Voir le [guide backend](backend/README.md) pour charger un jeu de démonstration.
 - **Documents clés pour démarrer** :
   - Pilotage des phases et tâches atomiques : [docs/roadmap/steps.md](docs/roadmap/steps.md)

@@ -12,6 +12,14 @@ dependencies = [
     "uvicorn>=0.40,<1",
 ]
 
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "app"
+module-root = ""
+
 [dependency-groups]
 dev = [
     "httpx2>=2,<3",

@@ -4,6 +4,12 @@ Toutes les évolutions notables du projet **Noema** sont documentées dans ce fi
 
 ## [Unreleased]
 
+### Added — Phase 02 (Publication privée)
+
+- CLI `noema-publish` pour valider et simuler, normaliser l’audio et la couverture, publier un épisode et synchroniser les thèmes.
+- Verrou par catalogue et journal de reprise pour préserver les médias et les épisodes existants.
+- Modèle YAML de publication et catalogue isolé reproductible avec `noema-demo`.
+
 ### Added — Phase 01 (Backend FastAPI local)
 
 - API éditoriale en lecture seule avec Sanctuaire, épisodes, thèmes, recherche accentuée et sondes de santé.

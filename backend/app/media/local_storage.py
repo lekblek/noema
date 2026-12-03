@@ -1,6 +1,7 @@
 from dataclasses import dataclass
-from os import stat_result
+from os import fsync, stat_result
 from pathlib import Path
+from shutil import copyfileobj
 
 from app.media.storage import media_type
 
@@ -39,12 +40,48 @@ class LocalMediaStorage:
         media_type(key)
         return f"{self.public_base_url}/{key}"
 
+    def _path(self, key: str) -> Path:
+        media_type(key)
+        path = self.root.joinpath(*key.split("/"))
+        resolved = path.resolve()
+        if resolved != path or not resolved.is_relative_to(self.root):
+            raise ValueError("Chemin média hors stockage ou lien interdit.")
+        return path
+
+    def has_object(self, key: str) -> bool:
+        return self._path(key).exists()
+
+    def put_object(self, key: str, source_path: Path, content_type: str) -> str:
+        if media_type(key) != content_type:
+            raise ValueError("Le type MIME ne correspond pas à la clé média.")
+        path = self._path(key)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        created = False
+        try:
+            with source_path.open("rb") as source:
+                if not matches_signature(content_type, source.read(16)):
+                    raise ValueError("Signature média invalide.")
+                source.seek(0)
+                with path.open("xb") as destination:
+                    created = True
+                    copyfileobj(source, destination)
+                    destination.flush()
+                    fsync(destination.fileno())
+        except OSError:
+            if created:
+                path.unlink(missing_ok=True)
+            raise
+        return self.resolve_public_url(key)
+
+    def delete_object(self, key: str) -> None:
+        path = self._path(key)
+        path.unlink(missing_ok=True)
+
     def find(self, key: str) -> LocalMedia | None:
         try:
             content_type = media_type(key)
-            path = self.root.joinpath(*key.split("/"))
-            resolved = path.resolve(strict=True)
-            if resolved != path or not resolved.is_relative_to(self.root) or not path.is_file():
+            path = self._path(key)
+            if not path.is_file():
                 return None
             with path.open("rb") as media:
                 if not matches_signature(content_type, media.read(16)):

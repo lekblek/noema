@@ -3,11 +3,10 @@
 ## 1. Abstraction `MediaStorage`
 
 L’interface `MediaStorage` soustrait le backend aux détails du stockage.
-La phase 01 couvre les opérations de lecture (`exists` et
-`resolve_public_url`). Le port cible de publication ajoute les opérations
-d’écriture et de suppression en phase 02.
+Le backend lit via `exists` et `resolve_public_url`. Le publisher de la
+phase 02 utilise également `put_object` et `delete_object` sous verrou.
 
-- `put_object(key: str, source_path: Path, content_type: str, cache_control: str) -> str`
+- `put_object(key: str, source_path: Path, content_type: str) -> str`
 - `exists(key: str) -> bool`
 - `resolve_public_url(key: str) -> str`
 - `delete_object(key: str) -> None` (pour rollback en cas d'échec de publication)
@@ -16,7 +15,7 @@ d’écriture et de suppression en phase 02.
 
 | Environnement | Adaptateur | Distribution |
 | :--- | :--- | :--- |
-| **Local / Tests** | `LocalMediaStorage` | Lit sous `LOCAL_MEDIA_ROOT` (`./storage/media/`). FastAPI sert `/media/{key}` avec `Range` et `Cache-Control: no-cache`. |
+| **Local / Tests** | `LocalMediaStorage` | Lit et écrit sous `LOCAL_MEDIA_ROOT` (`./storage/media/`). FastAPI sert `/media/{key}` avec `Range` et `Cache-Control: no-cache`. |
 | **Cloud (Prod / Staging)** | `GcsMediaStorage` | Téléverse dans un bucket GCS dédié (`GCS_MEDIA_BUCKET`). Distribution **directe** par HTTPS depuis GCS (ou Cloud CDN devant GCS), sans passer par Cloud Run. |
 
 En local, la route vérifie sur chaque requête que la clé exacte est référencée
@@ -32,5 +31,5 @@ publication privée.
 
 - **Audio** : `audio/{slug}/v{version}/{slug}.m4a` (ou `.mp3`)
 - **Couverture** : `covers/{slug}/v{version}/cover-800.webp`
-- **Immutabilité dans GCS** : versionner le préfixe `v{n}` (ou hash court du contenu) lors d'un remplacement d'audio/couverture permet de servir les fichiers avec `Cache-Control: public, max-age=31536000, immutable` sans invalidation manuelle complexe.
+- **Immutabilité dans GCS** : versionner le préfixe `v{n}` (ou identifiant immuable de publication en local) lors d'un remplacement d'audio/couverture permet de servir les fichiers avec `Cache-Control: public, max-age=31536000, immutable` sans invalidation manuelle complexe.
 - **CORS sur GCS** : autoriser uniquement `GET`, `HEAD` avec exposition des en-têtes `Content-Range`, `Content-Length`, `Accept-Ranges` si lecture web/outils de diagnostic.
